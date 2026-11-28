@@ -34,6 +34,7 @@ body:before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradi
 .g-tcb{background:linear-gradient(135deg,var(--tcb),var(--tcb2));--sh:#e11d48aa}
 .g-teach{background:linear-gradient(135deg,var(--teach),var(--teach2));--sh:#2563ebaa}
 .g-sum{background:linear-gradient(135deg,var(--sum),var(--sum2));--sh:#d97706aa}
+.g-per{background:linear-gradient(135deg,#db2777,#f9a8d4);--sh:#db2777aa}
 .g-in{background:linear-gradient(135deg,var(--in),var(--in2));--sh:#059669aa}
 .g-out{background:linear-gradient(135deg,var(--out),var(--out2));--sh:#ea580caa}
 .lbl{font-size:13px;opacity:.9;font-weight:700}
@@ -77,7 +78,8 @@ h3 .ic,h3 .emo{font-size:24px}
 .empty{text-align:center;color:var(--mut);padding:26px 10px;font-weight:700}
 .empty .ic,.empty .emo{font-size:60px;display:block;margin:0 auto 8px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.08);border-radius:26px 26px 0 0;z-index:5}
-nav button{border:0;background:none;font:inherit;font-size:13px;flex:1;font-weight:800;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 12px;border-radius:18px;cursor:pointer;transition:.15s}
+nav{gap:2px}
+nav button{border:0;background:none;font:inherit;font-size:12px;flex:1;min-width:0;font-weight:800;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:18px;cursor:pointer;transition:.15s}
 nav button .ic,nav button .emo{font-size:30px}
 nav button.on{color:#fff;background:var(--c);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 60%,#000)}
 #ov{position:fixed;inset:0;background:#0f172a99;z-index:10;display:none;align-items:flex-end;justify-content:center}
@@ -149,7 +151,7 @@ textarea.fld{min-height:120px;resize:vertical}
 .hist .hv .hb{display:flex;height:10px;border-radius:9px;overflow:hidden;background:#f1f5f9;margin-top:5px}
 .hist .hr{font-weight:800;text-align:right;font-size:14px}
 .flag{font-size:20px}
-#toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translate(-50%,250%);opacity:0;background:var(--ink);color:#fff;padding:12px 18px;border-radius:18px;font-weight:800;z-index:20;transition:.3s;max-width:90vw;text-align:center;box-shadow:0 10px 25px #0004}
+#toast{pointer-events:none;position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translate(-50%,250%);opacity:0;background:var(--ink);color:#fff;padding:12px 18px;border-radius:18px;font-weight:800;z-index:20;transition:.3s;max-width:90vw;text-align:center;box-shadow:0 10px 25px #0004}
 #toast.on{transform:translate(-50%,0);opacity:1}
 #toast.warn{background:linear-gradient(135deg,#dc2626,#f97316)}
 .cols{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -172,7 +174,7 @@ textarea.fld{min-height:120px;resize:vertical}
 const $=s=>document.querySelector(s);
 const RAW='https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/';
 function ic(f,e){const file=f.toLowerCase().replace(/ /g,'_');return `<img class="ic" src="${RAW}${encodeURIComponent(f)}/3D/${file}_3d.png" alt="${e}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:this.alt}))">`}
-const I={tp:['Bank','🏦'],card:['Credit card','💳'],tcb:['Piggy bank','🐷'],teach:['Graduation cap','🎓'],sum:['Bar chart','📊'],in:['Money bag','💰'],out:['Money with wings','💸'],warn:['Warning','⚠️'],ok:['Check mark button','✅'],wait:['Hourglass not done','⏳'],gear:['Gear','⚙️'],cal:['Spiral calendar','🗓️'],trash:['Wastebasket','🗑️'],star:['Glowing star','🌟'],kid:['Backpack','🎒'],group:['Books','📚'],pencil:['Pencil','✏️'],save:['Floppy disk','💾'],fire:['Fire','🔥'],party:['Party popper','🎉'],from:['Inbox tray','📥'],to:['Outbox tray','📤'],chart:['Chart increasing','📈'],money:['Dollar banknote','💵'],gem:['Gem stone','💎'],back:['Left arrow curving right','↪️'],people:['Plus','➕'],thumb:['Sparkles','✨']};
+const I={tp:['Bank','🏦'],card:['Credit card','💳'],tcb:['Piggy bank','🐷'],teach:['Graduation cap','🎓'],sum:['Bar chart','📊'],in:['Money bag','💰'],out:['Money with wings','💸'],warn:['Warning','⚠️'],ok:['Check mark button','✅'],wait:['Hourglass not done','⏳'],gear:['Gear','⚙️'],cal:['Spiral calendar','🗓️'],trash:['Wastebasket','🗑️'],star:['Glowing star','🌟'],kid:['Backpack','🎒'],group:['Books','📚'],pencil:['Pencil','✏️'],save:['Floppy disk','💾'],fire:['Fire','🔥'],party:['Party popper','🎉'],from:['Inbox tray','📥'],to:['Outbox tray','📤'],chart:['Chart increasing','📈'],money:['Dollar banknote','💵'],gem:['Gem stone','💎'],back:['Left arrow curving right','↪️'],people:['Plus','➕'],thumb:['Sparkles','✨'],berry:['Strawberry','🍓']};
 const CIN=[{c:'Lương trường',i:['School','🏫'],col:'#059669'},{c:'Dạy ngoài',i:['Books','📚'],col:'#2563eb'},{c:'Thưởng',i:['Wrapped gift','🎁'],col:'#db2777'},{c:'Thu khác',i:['Pencil','✏️'],col:'#d97706',free:1}];
 const COUT=[{c:'Đưa cha mẹ',i:['House with garden','🏡'],col:'#db2777',a:1000000},{c:'Chuyển sang Techcombank',s:'Sang Techcom',i:['Piggy bank','🐷'],col:'#e11d48',k:'toTCB'},{c:'Trà sữa',i:['Bubble tea','🧋'],col:'#a16207'},{c:'Đồ Shopee',i:['Shopping bags','🛍️'],col:'#f97316'},{c:'Quần áo si',i:['T-shirt','👕'],col:'#0891b2'},{c:'Hải sản',i:['Lobster','🦞'],col:'#dc2626'},{c:'Đồ ăn',i:['Pot of food','🍲'],col:'#65a30d'},{c:'Khác',s:'Tự ghi',i:['Pencil','✏️'],col:'#7c3aed',free:1}];
 const GCOL=['#2563eb','#db2777','#059669','#7c3aed','#ea580c','#0891b2','#ca8a04','#dc2626'];
@@ -209,7 +211,7 @@ function catOf(t){
   return f?{i:f.i,col:f.col,n:f.c}:{i:I.pencil,col:t.k==='in'?'#d97706':'#7c3aed',n:t.c}}
 
 /* ---------- render ---------- */
-const TABS=[{k:'tp',n:'TPBank',t:'TPBank',i:I.tp,c:'#7c3aed'},{k:'tcb',n:'Techcom',t:'Techcombank',i:I.tcb,c:'#e11d48'},{k:'teach',n:'Dạy thêm',t:'Dạy thêm',i:I.teach,c:'#2563eb'},{k:'sum',n:'Tổng kết',t:'Tổng kết',i:I.sum,c:'#d97706'}];
+const TABS=[{k:'tp',n:'TPBank',t:'TPBank',i:I.tp,c:'#7c3aed'},{k:'tcb',n:'Techcom',t:'Techcombank',i:I.tcb,c:'#e11d48'},{k:'teach',n:'Dạy thêm',t:'Dạy thêm',i:I.teach,c:'#2563eb'},{k:'per',n:'Dâu',t:'Dâu tây',i:I.berry,c:'#db2777'},{k:'sum',n:'Tổng kết',t:'Tổng kết',i:I.sum,c:'#d97706'}];
 function initNav(){$('#nav').innerHTML=TABS.map(x=>`<button data-k="${x.k}" style="--c:${x.c}" onclick="go('${x.k}')">${ic(...x.i)}<span>${x.n}</span></button>`).join('')}
 function go(k){V.tab=k;try{sessionStorage.setItem('tab',k)}catch(e){}render();scrollTo(0,0)}
 function render(){
@@ -219,7 +221,7 @@ function render(){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===V.tab));
   $('#wrap').classList.toggle('wide',V.tab==='teach');
   $('#top').innerHTML=`<div class="tt">${ic(...t.i)}</div><h1>${t.t}</h1><button class="gear" onclick="openSet()">${ic(...I.gear)}</button>`;
-  $('#main').innerHTML={tp:rTP,tcb:rTCB,teach:rTeach,sum:rSum}[V.tab]();
+  $('#main').innerHTML={tp:rTP,tcb:rTCB,teach:rTeach,per:rPer,sum:rSum}[V.tab]();
 }
 function cnav(){const[a,b]=crange(V.ci),cur=V.ci===cyc(today());
   return `<div class="cnav"><button onclick="mvC(-1)">‹</button><div class="cl" ${cur?'':'onclick="mvC(0)"'}>${ic(...I.cal)} ${fd(a)} → ${fd(b)}<small>${cur?'Tháng này':'Bấm để về tháng này'}</small></div><button onclick="mvC(1)">›</button></div>`}
@@ -239,7 +241,8 @@ function txList(list,emptyMsg){
     h+=`<div class="tx" style="--c:${c.col}" onclick="openTx(null,'${t.id}')"><div class="ti">${ic(...c.i)}</div><div class="tm"><b>${esc(c.n)}</b>${t.n?`<small>${esc(t.n)}</small>`:''}</div><div class="ta ${cl2}">${sign}${fm(t.a)}</div></div>`}
   return h}
 function rTP(){const st=stat(V.ci),b=bal();
-  return cnav()+`<div class="card g-tp"><div class="lbl">Số dư TPBank</div><div class="bal">${fm(b.tp)}</div><div class="bigic">${ic(...I.card)}</div></div>
+  const bk=S.tx.length>5&&(!S.lastBak||dd(S.lastBak,today())>=7);
+  return (bk?`<div class="card w" style="display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer" onclick="doShare()"><span style="font-size:34px">${ic(...I.save)}</span><div style="flex:1;font-weight:800">Đã lâu chưa sao lưu<br><small style="color:var(--mut)">Bấm để gửi bản sao lưu sang Gmail / Drive</small></div></div>`:'')+cnav()+`<div class="card g-tp"><div class="lbl">Số dư TPBank</div><div class="bal">${fm(b.tp)}</div><div class="bigic">${ic(...I.card)}</div></div>
   ${limCard(st)}
   <div class="row">${mini('#059669',I.in,'Thu',fm(st.in))}${mini('#ea580c',I.out,'Chi',fm(st.out))}${mini('#e11d48',I.tcb,'Gửi TCB',fm(st.toTCB))}</div>
   <div class="row"><button class="btn" style="background:linear-gradient(135deg,var(--in),var(--in2))" onclick="openTx('in')">${ic(...I.in)} Thu</button><button class="btn" style="background:linear-gradient(135deg,var(--out),var(--out2))" onclick="openTx('out')">${ic(...I.out)} Chi</button></div>
@@ -298,12 +301,13 @@ function saveTx(){
     else{k=m;if(ch&&!ch.free)c=ch.c;else if(n){c=n;n=''}else c=m==='in'?'Thu khác':'Khác'}}
   else if(m==='tcb'){k=F.fromTP?'toTCB':'tcbIn';c=F.fromTP?'Chuyển sang Techcombank':'Nhận vào Techcombank'}
   else{k='toTP';c='Chuyển về TPBank'}
-  const before=stat(cyc(d)).out;
+  const before=stat(cyc(d)).out,svb=saved(stat(cyc(d)));
   if(F.id){const t=S.tx.find(x=>x.id===F.id);Object.assign(t,{k,c,n,a,d});
     if(t.ref){const p=payOf(t.ref);if(p)p.a=a}}
   else S.tx.push({id:uid(),ts:Date.now(),k,c,n,a,d});
   save();closeS();render();
   const after=stat(cyc(d)).out;
+  const sva=saved(stat(cyc(d)));if(sva>=GOAL&&svb<GOAL){celebrated[cyc(d)]=1;celebrate(sva);return}
   if(k==='out'&&after>S.limit&&before<=S.limit)toast(`⚠️ Tháng này đã chi vượt ${fs(S.limit)}!`,1);
   else if(k==='out'&&after>S.limit)toast(`⚠️ Đã vượt mức ${fm(after-S.limit)}`,1);
   else if(k==='out')toast(`Còn ${fm(S.limit-after)} nữa là tới ${fs(S.limit)}`);
@@ -372,7 +376,8 @@ function unPay(){const g=S.groups.find(x=>x.id===F.gid),m=V.tm,p=g.pay[m][F.sid]
 /* ---------- summary ---------- */
 const saved=s=>s.toTCB+s.tcbIn-s.toTP;
 function rSum(){const st=stat(V.ci),[a,b]=crange(V.ci),bb=bal(b>today()?today():b),sv=saved(st);
-  let h=cnav()+`<div class="card ${sv>=0?'g-tcb':'g-out'}"><div class="lbl">${sv>=0?'Để dành được tháng này':'Rút từ Techcombank nhiều hơn gửi'}</div><div class="bal">${fm(sv)}</div><div class="lbl" style="margin-top:4px">Gửi ${fs(st.toTCB+st.tcbIn)} · rút về ${fs(st.toTP)}</div><div class="bigic">${ic(...(sv>0?I.tcb:I.warn))}</div></div>
+  if(sv>=GOAL&&!celebrated[V.ci]){celebrated[V.ci]=1;setTimeout(()=>celebrate(sv),300)}
+  let h=cnav()+`${sv>=GOAL?`<div class="card g-sum" style="text-align:center;font-weight:800;font-size:17px;padding:12px">${ic('Trophy','🏆')} Siêu tiết kiệm: để dành trên ${fs(GOAL)}!</div>`:''}<div class="card ${sv>=0?'g-tcb':'g-out'}"><div class="lbl">${sv>=0?'Để dành được tháng này':'Rút từ Techcombank nhiều hơn gửi'}</div><div class="bal">${fm(sv)}</div><div class="lbl" style="margin-top:4px">Gửi ${fs(st.toTCB+st.tcbIn)} · rút về ${fs(st.toTP)}</div><div class="bigic">${ic(...(sv>0?I.tcb:I.warn))}</div></div>
   <div class="tiles">
   <div class="tile g-in"><div class="lbl">Thu</div><div class="v">${fm(st.in)}</div>${ic(...I.in)}</div>
   <div class="tile g-out"><div class="lbl">Chi</div><div class="v">${fm(st.out)}</div>${ic(...I.out)}</div>
@@ -389,6 +394,51 @@ function rSum(){const st=stat(V.ci),[a,b]=crange(V.ci),bb=bal(b>today()?today():
     return `<div class="hist ${c===V.ci?'cur':''}" onclick="V.ci=${c};render();scrollTo(0,0)"><div class="hd">${fd(x)}→${fd(y)}${s.out>S.limit?' '+ic(...I.warn):''}</div><div class="hv"><span class="plus">Thu ${fs(s.in)}</span><br><span class="minus">Chi ${fs(s.out)}</span></div><div class="hr"><small>Để dành</small><br><span class="${d>=0?'save':'minus'}">${fs(d)}</span></div></div>`}).join('');
   return h}
 
+/* ---------- period ---------- */
+const dd=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const addD=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return ds(x)};
+function perData(){const p=[...(S.per||[])].sort();const rows=[];
+  for(let i=0;i<p.length;i++){const r={d:p[i]};
+    if(i>0){r.len=dd(p[i-1],p[i]);
+      const prevL=[];for(let j=1;j<i;j++){const l=dd(p[j-1],p[j]);if(l>=15&&l<=60)prevL.push(l)}
+      const av=prevL.length?prevL.slice(-6).reduce((a,b)=>a+b,0)/prevL.slice(-6).length:28;
+      r.diff=Math.round(r.len-av)}
+    rows.push(r)}
+  const L=rows.filter(r=>r.len>=15&&r.len<=60).map(r=>r.len).slice(-6);
+  const avg=L.length?L.reduce((a,b)=>a+b,0)/L.length:28;
+  return{rows,avg,known:L.length>0,last:p[p.length-1]}}
+const stTxt=x=>x==null?'':Math.abs(x)<=1?'Đúng ngày':x<0?`Sớm ${-x} ngày`:`Trễ ${x} ngày`;
+const stCol=x=>Math.abs(x)<=1?'#059669':x<0?'#2563eb':'#dc2626';
+function rPer(){const P=perData();let h='';
+  if(P.last){const next=addD(P.last,Math.round(P.avg)),left=dd(today(),next);
+    h+=`<div class="card g-per"><div class="lbl">Lần tới dự kiến</div><div class="bal">${fd(next)}</div><div class="lbl" style="margin-top:4px;font-size:15px">${left>0?`Còn ${left} ngày nữa`:left===0?'Hôm nay':`Đã trễ ${-left} ngày`}</div><div class="bigic">${ic(...I.berry)}</div></div>
+    <div class="row">${mini('#db2777',I.cal,'Chu kỳ TB',(Math.round(P.avg*10)/10).toLocaleString('vi-VN')+' ngày'+(P.known?'':' *'))}${mini('#9333ea',I.berry,'Lần gần nhất',fd(P.last))}</div>
+    ${P.known?'':'<div class="note">* Chưa đủ dữ liệu, tạm tính 28 ngày. Ghi thêm vài tháng sẽ chính xác hơn.</div>'}`}
+  else h+=`<div class="card g-per"><div class="lbl">Theo dõi kỳ kinh</div><div class="bal" style="font-size:24px">Ghi ngày bắt đầu mỗi tháng</div><div class="bigic">${ic(...I.berry)}</div></div>`;
+  h+=`<div class="row"><button class="btn" style="background:linear-gradient(135deg,#db2777,#f472b6)" onclick="addPer(today())">${ic(...I.berry)} Hôm nay bắt đầu</button></div>
+  <div class="row"><input type="date" class="fld" id="pd" value="${today()}" style="margin:0;flex:1"><button class="btn sm" style="background:#9333ea;flex:none;padding:11px 18px" onclick="addPer($('#pd').value)">+ Ghi ngày này</button></div>
+  <h3>${ic(...I.cal)} Các lần trước</h3>`;
+  if(!P.rows.length)return h+`<div class="empty">${ic(...I.berry)}Chưa ghi lần nào</div>`;
+  h+=[...P.rows].reverse().map(r=>`<div class="tx" style="--c:#db2777" onclick="perMenu('${r.d}')"><div class="ti">${ic(...I.berry)}</div><div class="tm"><b>${fd(r.d)}/${r.d.slice(0,4)}</b>${r.len?`<small>Cách lần trước ${r.len} ngày</small>`:'<small>Lần đầu ghi</small>'}</div>${r.diff!=null?`<div class="ta" style="color:${stCol(r.diff)};font-size:14px">${stTxt(r.diff)}</div>`:''}</div>`).join('');
+  return h}
+function addPer(d){if(!d)return;S.per=S.per||[];if(S.per.includes(d)){toast('Ngày này ghi rồi');return}
+  if(S.per.some(x=>Math.abs(dd(x,d))<10)){toast('Gần quá lần trước, kiểm tra lại ngày nha',1)}
+  S.per.push(d);save();render();const r=perData().rows.find(x=>x.d===d);toast(r&&r.diff!=null?'🍓 '+stTxt(r.diff):'🍓 Đã ghi')}
+function perMenu(d){openS(`<div class="shh">${ic(...I.berry)}<span>${fd(d)}/${d.slice(0,4)}</span><button class="x" onclick="closeS()">✕</button></div>
+  <div class="row"><button class="btn del" id="delb" onclick="if(!this.dataset.ok){this.dataset.ok=1;this.textContent='Bấm lần nữa để xoá';return}S.per=S.per.filter(x=>x!=='${d}');save();closeS();render()">${ic(...I.trash)} Xoá ngày này</button></div>`,'#db2777')}
+
+/* ---------- celebrate ---------- */
+const GOAL=10000000;
+function celebrate(sv){const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none';
+  document.body.appendChild(c);const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d');
+  const cols=['#7c3aed','#e11d48','#facc15','#10b981','#2563eb','#f97316','#ec4899'];
+  const P=Array.from({length:180},()=>({x:W/2+(Math.random()-.5)*80,y:H*.55,vx:(Math.random()-.5)*14,vy:-Math.random()*18-6,s:Math.random()*8+5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0]}));
+  let f=0;(function step(){x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
+    if(++f<170)requestAnimationFrame(step);else c.remove()})();
+  openS(`<div style="text-align:center;padding:10px 4px"><div style="font-size:96px">${ic('Trophy','🏆')}</div><div style="font-size:26px;font-weight:800;color:#d97706;margin:8px 0">Chúc mừng Vân Anh!</div>
+  <div style="font-size:16px;font-weight:700">Tháng này để dành được</div><div style="font-size:34px;font-weight:800;color:#e11d48;margin:6px 0 16px">${fm(sv)}</div>
+  <div class="row"><button class="btn" style="background:linear-gradient(135deg,#f59e0b,#ec4899)" onclick="closeS()">${ic(...I.party)} Tuyệt vời!</button></div></div>`,'#d97706')}
+let celebrated={};
 /* ---------- settings ---------- */
 function openSet(first){
   openS(`<div class="shh">${ic(...I.gear)}<span>${first?'Bắt đầu nào!':'Cài đặt'}</span>${first?'':'<button class="x" onclick="closeS()">✕</button>'}</div>
@@ -399,11 +449,15 @@ function openSet(first){
   <div style="flex:1"><div class="lbl" style="color:#d97706;margin:0 4px 4px">${ic(...I.cal)} Ngày đầu kỳ</div><input class="fld" id="icd" inputmode="numeric" value="${S.cday}"></div></div>
   <div class="row"><button class="btn" style="background:linear-gradient(135deg,var(--tp),var(--tp2))" onclick="saveSet()">${ic(...I.ok)} Lưu</button></div>
   ${first?'':`<div class="note">Dữ liệu lưu trong trình duyệt của máy này. Nên sao lưu thường xuyên.</div>
-  <div class="row"><button class="btn sm ghost" onclick="doExp()">${ic(...I.save)} Sao lưu</button><button class="btn sm ghost" onclick="$('#imp').click()">${ic(...I.from)} Khôi phục</button></div>
+  <div class="row"><button class="btn sm" style="background:linear-gradient(135deg,#059669,#2563eb)" onclick="doShare()">${ic(...I.to)} Gửi sao lưu qua Gmail / Drive / Zalo</button></div>
+  <div class="note">${S.lastBak?'Lần sao lưu gần nhất: '+fd(S.lastBak)+'/'+S.lastBak.slice(0,4):'Chưa sao lưu lần nào'}</div>
+  <div class="row"><button class="btn sm ghost" onclick="doExp()">${ic(...I.save)} Tải file về máy</button><button class="btn sm ghost" onclick="$('#imp').click()">${ic(...I.from)} Khôi phục</button></div>
   <div class="row"><button class="btn sm del" id="delb" onclick="wipe()">${ic(...I.trash)} Xoá hết dữ liệu</button></div>`}`,'#7c3aed')}
 function saveSet(){S.init.tp=num($('#it').value);S.init.tcb=num($('#ib').value);S.limit=num($('#il').value)||5000000;
   let cd=num($('#icd').value);S.cday=cd>=1&&cd<=28?cd:24;S.ready=true;V.ci=cyc(today());save();closeS();render();toast('Đã lưu ✨')}
-function doExp(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vi-chi-tieu-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Đã tải file sao lưu')}
+async function doShare(){const txt=JSON.stringify(S);const f=new File([txt],'vi-chi-tieu-'+today()+'.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Sao lưu Ví Vân Anh'});S.lastBak=today();save();toast('Đã gửi bản sao lưu ✨')}catch(e){}}else doExp()}
+function doExp(){S.lastBak=today();save();const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vi-chi-tieu-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Đã tải file sao lưu')}
 function doImp(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.tx))throw 0;S=Object.assign(S,d);save();closeS();render();toast('Đã khôi phục ✨')}catch(e){toast('File không đúng!',1)}};r.readAsText(f);el.value=''}
 function wipe(){const b=$('#delb');if(!b.dataset.ok){b.dataset.ok=1;b.innerHTML='Chắc chưa? Bấm lần nữa';return}localStorage.removeItem(KEY);location.reload()}
 let tt;function toast(m,w){const t=$('#toast');t.textContent=m;t.className='on'+(w?' warn':'');clearTimeout(tt);tt=setTimeout(()=>t.className=w?'warn':'',2600)}
