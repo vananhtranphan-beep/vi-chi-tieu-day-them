@@ -451,10 +451,11 @@ function openSet(first){
   <div class="row" style="margin:0"><div style="flex:2"><div class="lbl" style="color:#dc2626;margin:0 4px 4px">${ic(...I.warn)} Cảnh báo khi chi quá</div><input class="fld" id="il" inputmode="numeric" value="${S.limit.toLocaleString('vi-VN')}" oninput="fmtIn(this)"></div>
   <div style="flex:1"><div class="lbl" style="color:#d97706;margin:0 4px 4px">${ic(...I.cal)} Ngày đầu kỳ</div><input class="fld" id="icd" inputmode="numeric" value="${S.cday}"></div></div>
   <div class="row"><button class="btn" style="background:linear-gradient(135deg,var(--tp),var(--tp2))" onclick="saveSet()">${ic(...I.ok)} Lưu</button></div>
+  ${first?`<div class="row"><button class="btn sm ghost" onclick="pasteSheet()">📥 Đã có dữ liệu từ máy cũ? Dán vào đây</button></div>`:''}
   ${first?'':`<div class="note">Dữ liệu lưu trong trình duyệt của máy này. Nên sao lưu thường xuyên.</div>
-  <div class="card w" style="padding:14px"><div style="font-weight:800;font-size:16px;margin-bottom:8px">${ic('Cloud','☁️')} Đồng bộ Google Drive</div>${SY?`<div class="note" style="margin:0 0 10px">${syncSt==='err'?'⚠️ Lỗi đồng bộ — kiểm tra mạng':'✅ Đang bật · tự lưu lên Drive mỗi lần ghi'}</div>
-  <div class="row"><button class="btn sm" style="background:#2563eb" onclick="pull().then(()=>toast(syncSt==='ok'?'Đã đồng bộ ✨':'Lỗi đồng bộ',syncSt!=='ok'))">↻ Đồng bộ ngay</button><button class="btn sm" style="background:#7c3aed" onclick="shareLink()">🔗 Gửi link cho máy khác</button></div>
-  <div class="note" style="margin:0">Link kết nối là chìa khoá dữ liệu — chỉ gửi cho chính mình. <a href="#" onclick="unlink();return false">Ngắt đồng bộ</a></div>`:`<div class="note" style="margin:0 0 8px">Mở link kết nối trên máy này, hoặc dán vào đây:</div><input class="fld" id="slk" placeholder="Dán link kết nối…"><div class="row" style="margin:0"><button class="btn sm" style="background:#2563eb" onclick="connectFrom($('#slk').value)">${ic('Cloud','☁️')} Kết nối</button></div>`}</div>
+  <div class="card w" style="padding:14px"><div style="font-weight:800;font-size:16px;margin-bottom:6px">📱 Chuyển sang điện thoại khác</div>
+  <div class="note" style="margin:0 0 10px">Bấm Copy rồi dán vào Zalo / Gmail gửi cho mình. Sang máy mới mở app → ⚙️ → Dán dữ liệu.</div>
+  <div class="row"><button class="btn sm" style="background:linear-gradient(135deg,#7c3aed,#db2777)" onclick="copyData()">📋 Copy dữ liệu</button><button class="btn sm" style="background:#2563eb" onclick="pasteSheet()">📥 Dán dữ liệu</button></div></div>
   <div class="row"><button class="btn sm" style="background:linear-gradient(135deg,#059669,#2563eb)" onclick="doShare()">${ic(...I.to)} Gửi sao lưu qua Gmail / Drive / Zalo</button></div>
   <div class="note">${S.lastBak?'Lần sao lưu gần nhất: '+fd(S.lastBak)+'/'+S.lastBak.slice(0,4):'Chưa sao lưu lần nào'}</div>
   <div class="row"><button class="btn sm ghost" onclick="doExp()">${ic(...I.save)} Tải file về máy</button><button class="btn sm ghost" onclick="$('#imp').click()">${ic(...I.from)} Khôi phục</button></div>
@@ -495,6 +496,17 @@ async function shareLink(){const l=syncLink();if(navigator.share){try{await navi
 function connectFrom(v){v=(v||'').trim();const m=v.match(/#sync=([^&\s]+)/);try{const [u,k]=atob(m?m[1]:v).split('|');if(!u.startsWith('https://script.google.com/'))throw 0;closeS();connect(u,k)}catch(e){toast('Link không đúng',1)}}
 function unlink(){SY=null;localStorage.removeItem(SK);setSync('off');closeS();render();toast('Đã ngắt đồng bộ (dữ liệu vẫn còn trên máy)')}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull();else if(syncSt==='wait')push()});
+async function copyData(){const t='VIVANANH:'+JSON.stringify(S);
+  try{await navigator.clipboard.writeText(t);toast('Đã copy dữ liệu ✨ Dán vào Zalo/Gmail để giữ lại')}
+  catch(e){openS(`<div class="shh">📋<span>Copy dữ liệu</span><button class="x" onclick="closeS()">✕</button></div><div class="note">Giữ ngón tay vào ô dưới → Chọn tất cả → Sao chép</div><textarea class="fld" readonly onclick="this.select()">${esc(t)}</textarea>`,'#7c3aed')}}
+function pasteSheet(){openS(`<div class="shh">📥<span>Dán dữ liệu từ máy cũ</span><button class="x" onclick="closeS()">✕</button></div>
+  <div class="note">Dán đoạn dữ liệu đã copy (bắt đầu bằng VIVANANH:). Dữ liệu trên máy này sẽ được thay bằng dữ liệu dán vào.</div>
+  <textarea class="fld" id="pdt" placeholder="Dán vào đây…"></textarea>
+  <div class="row"><button class="btn" style="background:#2563eb" id="pdb" onclick="doPaste()">${ic(...I.ok)} Nhập dữ liệu</button></div>`,'#2563eb');setTimeout(()=>$('#pdt').focus(),250)}
+function doPaste(){let t=$('#pdt').value.trim();const i=t.indexOf('VIVANANH:');if(i>=0)t=t.slice(i+9);
+  let d;try{d=JSON.parse(t);if(!Array.isArray(d.tx))throw 0}catch(e){toast('Dữ liệu không đúng, copy lại nha',1);return}
+  const b=$('#pdb');if((S.tx.length||S.groups.length)&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Máy này đang có dữ liệu — bấm lần nữa để thay';return}
+  S=Object.assign(DEF(),d);S.ready=true;save();closeS();V.ci=cyc(today());render();toast('Đã chuyển dữ liệu xong 🎉')}
 let tt;function toast(m,w){const t=$('#toast');t.textContent=m;t.className='on'+(w?' warn':'');clearTimeout(tt);tt=setTimeout(()=>t.className=w?'warn':'',2600)}
 
 initNav();render();
