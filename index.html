@@ -157,11 +157,12 @@ const RAW='https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/asset
 function ic(f,e){const file=f.toLowerCase().replace(/ /g,'_');return `<img class="ic" src="${RAW}${encodeURIComponent(f)}/3D/${file}_3d.png" alt="${e}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:this.alt}))">`}
 const I={tp:['Bank','🏦'],card:['Credit card','💳'],tcb:['Piggy bank','🐷'],teach:['Graduation cap','🎓'],sum:['Bar chart','📊'],in:['Money bag','💰'],out:['Money with wings','💸'],warn:['Warning','⚠️'],ok:['Check mark button','✅'],wait:['Hourglass not done','⏳'],gear:['Gear','⚙️'],cal:['Spiral calendar','🗓️'],trash:['Wastebasket','🗑️'],star:['Glowing star','🌟'],kid:['Backpack','🎒'],group:['Books','📚'],pencil:['Pencil','✏️'],save:['Floppy disk','💾'],fire:['Fire','🔥'],party:['Party popper','🎉'],from:['Inbox tray','📥'],to:['Outbox tray','📤'],chart:['Chart increasing','📈'],money:['Dollar banknote','💵'],gem:['Gem stone','💎'],back:['Left arrow curving right','↪️'],people:['Plus','➕'],thumb:['Sparkles','✨']};
 const CIN=[{c:'Lương trường',i:['School','🏫'],col:'#059669'},{c:'Dạy ngoài',i:['Books','📚'],col:'#2563eb'},{c:'Thưởng',i:['Wrapped gift','🎁'],col:'#db2777'},{c:'Thu khác',i:['Pencil','✏️'],col:'#d97706',free:1}];
-const COUT=[{c:'Đưa cha mẹ',i:['House with garden','🏡'],col:'#db2777'},{c:'Chuyển sang Techcombank',s:'Sang Techcom',i:['Piggy bank','🐷'],col:'#e11d48',k:'toTCB'},{c:'Trà sữa',i:['Bubble tea','🧋'],col:'#a16207'},{c:'Đồ Shopee',i:['Shopping bags','🛍️'],col:'#f97316'},{c:'Quần áo si',i:['T-shirt','👕'],col:'#0891b2'},{c:'Hải sản',i:['Lobster','🦞'],col:'#dc2626'},{c:'Đồ ăn',i:['Pot of food','🍲'],col:'#65a30d'},{c:'Khác',s:'Tự ghi',i:['Pencil','✏️'],col:'#7c3aed',free:1}];
+const COUT=[{c:'Đưa cha mẹ',i:['House with garden','🏡'],col:'#db2777',a:1000000},{c:'Chuyển sang Techcombank',s:'Sang Techcom',i:['Piggy bank','🐷'],col:'#e11d48',k:'toTCB'},{c:'Trà sữa',i:['Bubble tea','🧋'],col:'#a16207'},{c:'Đồ Shopee',i:['Shopping bags','🛍️'],col:'#f97316'},{c:'Quần áo si',i:['T-shirt','👕'],col:'#0891b2'},{c:'Hải sản',i:['Lobster','🦞'],col:'#dc2626'},{c:'Đồ ăn',i:['Pot of food','🍲'],col:'#65a30d'},{c:'Khác',s:'Tự ghi',i:['Pencil','✏️'],col:'#7c3aed',free:1}];
 const GCOL=['#2563eb','#db2777','#059669','#7c3aed','#ea580c','#0891b2','#ca8a04','#dc2626'];
 const KEY='vi_vananh_v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=Object.assign({init:{tp:0,tcb:0},limit:4000000,cday:24,auto:true,tx:[],groups:[],ready:false},S||{});
+S=Object.assign({init:{tp:0,tcb:0},limit:5000000,cday:24,auto:true,tx:[],groups:[],ready:false},S||{});
+if(!S.v2){if(S.limit===4000000)S.limit=5000000;S.v2=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Không lưu được dữ liệu!',1)}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -259,7 +260,7 @@ function openTx(mode,id){
   if(!t)setTimeout(()=>$('#fa').focus(),250);
 }
 function pickC(i){F.c=F.c===i?null:i;document.querySelectorAll('.chip').forEach((b,j)=>b.classList.toggle('on',j===F.c));
-  const L=F.mode==='in'?CIN:COUT;if(F.c!==null&&L[F.c].free)$('#fn').focus();else $('#fa').focus()}
+  const L=F.mode==='in'?CIN:COUT;if(F.c!==null&&L[F.c].a&&!num($('#fa').value))$('#fa').value=L[F.c].a.toLocaleString('vi-VN');if(F.c!==null&&L[F.c].free)$('#fn').focus();else $('#fa').focus()}
 function fmtIn(el){const n=num(el.value);el.value=n?n.toLocaleString('vi-VN'):''}
 function addA(v){const el=$('#fa');const n=v?num(el.value)+v:0;el.value=n?n.toLocaleString('vi-VN'):''}
 function saveTx(){
@@ -385,7 +386,7 @@ function openSet(first){
   ${first?'':`<div class="note">Dữ liệu lưu trong trình duyệt của máy này. Nên sao lưu thường xuyên.</div>
   <div class="row"><button class="btn sm ghost" onclick="doExp()">${ic(...I.save)} Sao lưu</button><button class="btn sm ghost" onclick="$('#imp').click()">${ic(...I.from)} Khôi phục</button></div>
   <div class="row"><button class="btn sm del" id="delb" onclick="wipe()">${ic(...I.trash)} Xoá hết dữ liệu</button></div>`}`,'#7c3aed')}
-function saveSet(){S.init.tp=num($('#it').value);S.init.tcb=num($('#ib').value);S.limit=num($('#il').value)||4000000;
+function saveSet(){S.init.tp=num($('#it').value);S.init.tcb=num($('#ib').value);S.limit=num($('#il').value)||5000000;
   let cd=num($('#icd').value);S.cday=cd>=1&&cd<=28?cd:24;S.ready=true;V.ci=cyc(today());save();closeS();render();toast('Đã lưu ✨')}
 function doExp(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vi-chi-tieu-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Đã tải file sao lưu')}
 function doImp(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.tx))throw 0;S=Object.assign(S,d);save();closeS();render();toast('Đã khôi phục ✨')}catch(e){toast('File không đúng!',1)}};r.readAsText(f);el.value=''}
