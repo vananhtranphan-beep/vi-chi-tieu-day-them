@@ -27,7 +27,9 @@ body:before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradi
 #top{display:flex;align-items:center;gap:12px;padding:calc(4px + env(safe-area-inset-top)) 2px 14px}
 #top .tt{font-size:42px;width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 18%,#fff);box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 35%,#fff)}
 #top h1{font-size:24px;font-weight:800;flex:1;color:var(--acc)}
-.gear{border:0;background:#fff;border-radius:18px;width:50px;height:50px;font-size:28px;box-shadow:0 4px 0 #0000001a;cursor:pointer}
+.sdot{position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;border:3px solid #fff;display:none}
+.sdot.ok{display:block;background:#22c55e}.sdot.wait,.sdot.busy{display:block;background:#f59e0b}.sdot.err{display:block;background:#ef4444}
+.gear{position:relative;border:0;background:#fff;border-radius:18px;width:50px;height:50px;font-size:28px;box-shadow:0 4px 0 #0000001a;cursor:pointer}
 .card{border-radius:26px;padding:18px;color:#fff;position:relative;overflow:hidden;margin-bottom:12px;box-shadow:0 12px 24px -10px var(--sh,rgba(0,0,0,.35)),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 0 rgba(0,0,0,.12)}
 .card.w{background:#fff;color:var(--ink);--sh:rgba(30,27,75,.2)}
 .g-tp{background:linear-gradient(135deg,var(--tp),var(--tp2));--sh:#7c3aedaa}
@@ -180,9 +182,10 @@ const COUT=[{c:'Đưa cha mẹ',i:['House with garden','🏡'],col:'#db2777',a:1
 const GCOL=['#2563eb','#db2777','#059669','#7c3aed','#ea580c','#0891b2','#ca8a04','#dc2626'];
 const KEY='vi_vananh_v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=Object.assign({init:{tp:0,tcb:0},limit:5000000,cday:24,auto:true,tx:[],groups:[],ready:false},S||{});
+const DEF=()=>({init:{tp:0,tcb:0},limit:5000000,cday:24,auto:true,tx:[],groups:[],per:[],ready:false});
+S=Object.assign(DEF(),S||{});
 if(!S.v2){if(S.limit===4000000)S.limit=5000000;S.v2=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Không lưu được dữ liệu!',1)}}
+function save(){S.mt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Không lưu được dữ liệu!',1)}if(SY){clearTimeout(syncT);setSync('wait');syncT=setTimeout(push,1500)}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -220,7 +223,7 @@ function render(){
   document.querySelector('meta[name=theme-color]').content=t.c;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===V.tab));
   $('#wrap').classList.toggle('wide',V.tab==='teach');
-  $('#top').innerHTML=`<div class="tt">${ic(...t.i)}</div><h1>${t.t}</h1><button class="gear" onclick="openSet()">${ic(...I.gear)}</button>`;
+  $('#top').innerHTML=`<div class="tt">${ic(...t.i)}</div><h1>${t.t}</h1><button class="gear" onclick="openSet()">${ic(...I.gear)}<i id="sdot" class="sdot ${syncSt}"></i></button>`;
   $('#main').innerHTML={tp:rTP,tcb:rTCB,teach:rTeach,per:rPer,sum:rSum}[V.tab]();
 }
 function cnav(){const[a,b]=crange(V.ci),cur=V.ci===cyc(today());
@@ -449,6 +452,9 @@ function openSet(first){
   <div style="flex:1"><div class="lbl" style="color:#d97706;margin:0 4px 4px">${ic(...I.cal)} Ngày đầu kỳ</div><input class="fld" id="icd" inputmode="numeric" value="${S.cday}"></div></div>
   <div class="row"><button class="btn" style="background:linear-gradient(135deg,var(--tp),var(--tp2))" onclick="saveSet()">${ic(...I.ok)} Lưu</button></div>
   ${first?'':`<div class="note">Dữ liệu lưu trong trình duyệt của máy này. Nên sao lưu thường xuyên.</div>
+  <div class="card w" style="padding:14px"><div style="font-weight:800;font-size:16px;margin-bottom:8px">${ic('Cloud','☁️')} Đồng bộ Google Drive</div>${SY?`<div class="note" style="margin:0 0 10px">${syncSt==='err'?'⚠️ Lỗi đồng bộ — kiểm tra mạng':'✅ Đang bật · tự lưu lên Drive mỗi lần ghi'}</div>
+  <div class="row"><button class="btn sm" style="background:#2563eb" onclick="pull().then(()=>toast(syncSt==='ok'?'Đã đồng bộ ✨':'Lỗi đồng bộ',syncSt!=='ok'))">↻ Đồng bộ ngay</button><button class="btn sm" style="background:#7c3aed" onclick="shareLink()">🔗 Gửi link cho máy khác</button></div>
+  <div class="note" style="margin:0">Link kết nối là chìa khoá dữ liệu — chỉ gửi cho chính mình. <a href="#" onclick="unlink();return false">Ngắt đồng bộ</a></div>`:`<div class="note" style="margin:0 0 8px">Mở link kết nối trên máy này, hoặc dán vào đây:</div><input class="fld" id="slk" placeholder="Dán link kết nối…"><div class="row" style="margin:0"><button class="btn sm" style="background:#2563eb" onclick="connectFrom($('#slk').value)">${ic('Cloud','☁️')} Kết nối</button></div>`}</div>
   <div class="row"><button class="btn sm" style="background:linear-gradient(135deg,#059669,#2563eb)" onclick="doShare()">${ic(...I.to)} Gửi sao lưu qua Gmail / Drive / Zalo</button></div>
   <div class="note">${S.lastBak?'Lần sao lưu gần nhất: '+fd(S.lastBak)+'/'+S.lastBak.slice(0,4):'Chưa sao lưu lần nào'}</div>
   <div class="row"><button class="btn sm ghost" onclick="doExp()">${ic(...I.save)} Tải file về máy</button><button class="btn sm ghost" onclick="$('#imp').click()">${ic(...I.from)} Khôi phục</button></div>
@@ -458,11 +464,42 @@ function saveSet(){S.init.tp=num($('#it').value);S.init.tcb=num($('#ib').value);
 async function doShare(){const txt=JSON.stringify(S);const f=new File([txt],'vi-chi-tieu-'+today()+'.json',{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Sao lưu Ví Vân Anh'});S.lastBak=today();save();toast('Đã gửi bản sao lưu ✨')}catch(e){}}else doExp()}
 function doExp(){S.lastBak=today();save();const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vi-chi-tieu-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Đã tải file sao lưu')}
-function doImp(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.tx))throw 0;S=Object.assign(S,d);save();closeS();render();toast('Đã khôi phục ✨')}catch(e){toast('File không đúng!',1)}};r.readAsText(f);el.value=''}
+function doImp(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.tx))throw 0;S=Object.assign(DEF(),d);save();closeS();render();toast('Đã khôi phục ✨')}catch(e){toast('File không đúng!',1)}};r.readAsText(f);el.value=''}
 function wipe(){const b=$('#delb');if(!b.dataset.ok){b.dataset.ok=1;b.innerHTML='Chắc chưa? Bấm lần nữa';return}localStorage.removeItem(KEY);location.reload()}
+/* ---------- sync (Google Drive qua Apps Script) ---------- */
+const SK='vi_sync';let SY=null;try{SY=JSON.parse(localStorage.getItem(SK))}catch(e){}
+let syncT,syncSt=SY?'wait':'off';
+function setSync(s){syncSt=s;const d=$('#sdot');if(d)d.className='sdot '+s}
+async function push(){if(!SY)return;clearTimeout(syncT);setSync('busy');
+  try{const r=await fetch(SY.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:SY.k,data:S})}).then(r=>r.json());if(!r.ok)throw 0;setSync('ok')}catch(e){setSync('err')}}
+async function getRemote(){const r=await fetch(SY.u+'?k='+encodeURIComponent(SY.k)+'&t='+Date.now()).then(r=>r.json());if(!r.ok)throw 0;return r.data||{}}
+function useData(d){S=Object.assign(DEF(),d);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}V.ci=cyc(today());render();if(S.ready&&$('#ov').classList.contains('on')&&$('#it'))closeS()}
+async function pull(){if(!SY)return;setSync('busy');
+  try{const d=await getRemote();
+    if(d.mt&&(!S.mt||d.mt>S.mt))useData(d);
+    else if(S.mt&&(!d.mt||S.mt>d.mt)){await push();return}
+    setSync('ok')}catch(e){setSync('err')}}
+async function connect(u,k){SY={u,k};setSync('busy');toast('Đang kết nối Drive…');
+  try{const d=await getRemote();localStorage.setItem(SK,JSON.stringify(SY));
+    const hasL=S.tx.length||S.groups.length||(S.per||[]).length,hasR=d.tx&&(d.tx.length||(d.groups||[]).length||(d.per||[]).length);
+    if(hasL&&hasR&&d.mt!==S.mt){openS(`<div class="shh">${ic('Cloud','☁️')}<span>Chọn dữ liệu</span></div>
+      <div class="note" style="font-size:15px">Cả máy này và Google Drive đều có dữ liệu. Giữ bên nào?</div>
+      <div class="row"><button class="btn" style="background:#2563eb" onclick="useData(window._rd);setSync('ok');closeS();toast('Đã lấy dữ liệu từ Drive ✨')">${ic('Cloud','☁️')} Lấy từ Drive</button></div>
+      <div class="row"><button class="btn ghost" onclick="S.mt=Date.now();save();push();closeS();toast('Đã đưa dữ liệu máy này lên Drive')">📱 Giữ máy này</button></div>`,'#2563eb');window._rd=d;return}
+    if(hasR){useData(d);setSync('ok')}else{if(!S.mt)S.mt=Date.now();await push()}
+    toast('Đã kết nối Google Drive ☁️')}
+  catch(e){SY=null;localStorage.removeItem(SK);setSync('off');toast('Link kết nối không đúng hoặc mất mạng',1)}}
+function syncLink(){return location.origin+'/#sync='+btoa(SY.u+'|'+SY.k)}
+async function shareLink(){const l=syncLink();if(navigator.share){try{await navigator.share({title:'Link kết nối Ví Vân Anh',url:l});return}catch(e){return}}
+  try{await navigator.clipboard.writeText(l);toast('Đã copy link kết nối')}catch(e){prompt('Copy link này:',l)}}
+function connectFrom(v){v=(v||'').trim();const m=v.match(/#sync=([^&\s]+)/);try{const [u,k]=atob(m?m[1]:v).split('|');if(!u.startsWith('https://script.google.com/'))throw 0;closeS();connect(u,k)}catch(e){toast('Link không đúng',1)}}
+function unlink(){SY=null;localStorage.removeItem(SK);setSync('off');closeS();render();toast('Đã ngắt đồng bộ (dữ liệu vẫn còn trên máy)')}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull();else if(syncSt==='wait')push()});
 let tt;function toast(m,w){const t=$('#toast');t.textContent=m;t.className='on'+(w?' warn':'');clearTimeout(tt);tt=setTimeout(()=>t.className=w?'warn':'',2600)}
 
-initNav();render();if(!S.ready)openSet(1);
+initNav();render();
+(function(){const m=location.hash.match(/^#sync=(.+)$/);if(m){history.replaceState(null,'',location.pathname);try{const[u,k]=atob(m[1]).split('|');connect(u,k).then(()=>{if(!S.ready)openSet(1)});return}catch(e){}}
+  if(SY)pull().then(()=>{if(!S.ready)openSet(1)});else if(!S.ready)openSet(1)})();
 </script>
 </body>
 </html>
