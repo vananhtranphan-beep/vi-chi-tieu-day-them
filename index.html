@@ -115,6 +115,13 @@ textarea.fld{min-height:120px;resize:vertical}
 .st.paid .pay{background:#a7f3d0;color:#047857}
 .st .pay .ic,.st .pay .emo{font-size:20px}
 .addst{width:100%;border:3px dashed color-mix(in srgb,var(--c) 40%,#fff);background:none;border-radius:16px;padding:10px;font:inherit;font-weight:800;color:var(--c);cursor:pointer;margin-top:4px}
+.tot{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.tot button{border:0;border-radius:20px;padding:10px 4px;background:color-mix(in srgb,var(--c) 16%,#fff);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 35%,#fff);font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;line-height:1.15}
+.tot button .ic,.tot button .emo{font-size:34px}
+.tot button small{font-size:11px;font-weight:700}
+.tot button b{font-size:12.5px;color:var(--c)}
+.tot button:active{transform:translateY(3px)}
+@media(min-width:560px){.tot{grid-template-columns:repeat(5,1fr)}}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .tile{border-radius:22px;padding:14px;color:#fff;position:relative;overflow:hidden;box-shadow:0 10px 20px -10px var(--sh),inset 0 -5px 0 rgba(0,0,0,.12)}
 .tile .ic,.tile .emo{font-size:40px;position:absolute;right:6px;bottom:4px;opacity:.95}
@@ -226,7 +233,17 @@ function rTP(){const st=stat(V.ci),b=bal();
   ${limCard(st)}
   <div class="row">${mini('#059669',I.in,'Thu',fm(st.in))}${mini('#ea580c',I.out,'Chi',fm(st.out))}${mini('#e11d48',I.tcb,'Gửi TCB',fm(st.toTCB))}</div>
   <div class="row"><button class="btn" style="background:linear-gradient(135deg,var(--in),var(--in2))" onclick="openTx('in')">${ic(...I.in)} Thu</button><button class="btn" style="background:linear-gradient(135deg,var(--out),var(--out2))" onclick="openTx('out')">${ic(...I.out)} Chi</button></div>
+  <h3>${ic(...I.sum)} Tổng từng mục</h3>${totGrid(st)}
   <h3>${ic(...I.cal)} Lịch sử tháng</h3>${txList(S.tx.filter(t=>inC(t,V.ci)&&t.k!=='tcbIn'),'Bấm Thu / Chi để ghi')}`}
+function totGrid(st){const names=COUT.filter(x=>!x.k&&!x.free).map(x=>x.c);Object.keys(st.cat).forEach(c=>{if(!names.includes(c))names.push(c)});
+  return `<div class="tot">${names.map(c=>{const ci=catOf({k:'out',c}),v=st.cat[c]||0;return `<button style="--c:${ci.col}" onclick="openCat(this.dataset.c)" data-c="${esc(c)}">${ic(...ci.i)}<small>${esc(c)}</small><b>${v?fs(v):'0đ'}</b></button>`}).join('')}</div>`}
+function openCat(c){const ci=catOf({k:'out',c}),now=V.ci,sum=f=>S.tx.filter(t=>t.k==='out'&&t.c===c&&f(t)).reduce((a,t)=>a+t.a,0),
+  m0=sum(t=>inC(t,now)),m1=sum(t=>inC(t,now-1)),y=new Date().getFullYear(),yr=sum(t=>t.d.startsWith(y+'')),all=sum(()=>1),
+  list=S.tx.filter(t=>t.k==='out'&&t.c===c&&inC(t,now));const[a,b]=crange(now);
+  openS(`<div class="shh">${ic(...ci.i)}<span>${esc(c)}</span><button class="x" onclick="closeS()">✕</button></div>
+  <div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile full" style="background:linear-gradient(135deg,${ci.col},color-mix(in srgb,${ci.col} 55%,#fff));--sh:${ci.col}"><div class="lbl">Tháng này ${fd(a)}→${fd(b)} · ${list.length} lần</div><div class="v" style="font-size:26px">${fm(m0)}</div></div>
+  ${mini(ci.col,I.cal,'Tháng trước',fm(m1))}${mini(ci.col,I.chart,'Năm '+y,fm(yr))}<div class="tile full" style="background:#fff;color:var(--ink);box-shadow:0 4px 0 #0000001a"><div class="lbl" style="color:${ci.col}">Tổng từ trước tới giờ</div><div class="v">${fm(all)}</div></div></div>
+  ${list.length?txList(list):''}`,ci.col)}
 function rTCB(){const st=stat(V.ci),b=bal();
   return cnav()+`<div class="card g-tcb"><div class="lbl">Tiền để dành Techcombank</div><div class="bal">${fm(b.tcb)}</div><div class="bigic">${ic(...I.gem)}</div></div>
   <div class="row">${mini('#059669',I.from,'Nhận',fm(st.toTCB+st.tcbIn))}${mini('#7c3aed',I.to,'Chuyển về TP',fm(st.toTP))}</div>
