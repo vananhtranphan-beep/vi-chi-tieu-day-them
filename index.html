@@ -145,6 +145,8 @@ textarea.fld{min-height:120px;resize:vertical}
 .tx .del{border:0;background:#fee2e2;width:38px;height:38px;border-radius:12px;font-size:18px;flex:none;cursor:pointer}
 #toast button{pointer-events:auto;border:0;background:#fff;color:var(--ink);font:inherit;font-weight:800;border-radius:12px;padding:6px 12px;margin-left:10px;cursor:pointer}
 #toast{display:flex;align-items:center;justify-content:center;white-space:nowrap;gap:4px}
+.grp .gh{cursor:pointer}.grp .chev{color:#fff;font-size:22px;transition:.2s;margin-left:-4px}.grp.op .chev{transform:rotate(180deg)}
+.st .sdel{border:0;background:#fff;width:36px;height:36px;border-radius:12px;font-size:16px;flex:none;cursor:pointer;opacity:.85}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .tile{border-radius:22px;padding:14px;color:#fff;position:relative;overflow:hidden;box-shadow:0 10px 20px -10px var(--sh),inset 0 -5px 0 rgba(0,0,0,.12)}
 .tile .ic,.tile .emo{font-size:40px;position:absolute;right:6px;bottom:4px;opacity:.95}
@@ -173,6 +175,40 @@ textarea.fld{min-height:120px;resize:vertical}
 .left span{flex:1}
 .left button{border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800;background:#dbeafe;color:#1d4ed8;cursor:pointer}
 @media(min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}.tile.full{grid-column:span 2}}
+
+/* ---- gọn hơn trên điện thoại ---- */
+@media(max-width:600px){
+.wrap{padding:10px}
+#top{gap:10px;padding-bottom:10px}#top .tt{width:44px;height:44px;font-size:28px;border-radius:14px}#top h1{font-size:19px}
+.gear{width:40px;height:40px;font-size:22px;border-radius:14px}
+.card{padding:13px 14px;border-radius:20px;margin-bottom:10px}
+.bal{font-size:26px}.bigic{font-size:58px}.lbl{font-size:12px}
+.row{gap:8px;margin-bottom:10px}
+.mini{padding:9px 10px;border-radius:16px}.mini .v{font-size:13px}.mini .lbl .ic,.mini .lbl .emo{font-size:16px}
+.btn{padding:11px;font-size:16px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.2)}.btn .ic,.btn .emo{font-size:24px}
+.btn.sm{font-size:14px;padding:9px}
+.cnav button{width:38px;height:38px;font-size:20px;border-radius:12px}.cnav .cl{font-size:14px;padding:7px 6px;border-radius:12px}.cnav .cl .ic,.cnav .cl .emo{font-size:18px}
+.lim .limtop>.ic,.lim .limtop>.emo{font-size:34px}.lim .v{font-size:21px}.limmsg{font-size:13px}.bar{height:12px;margin:9px 0 6px}
+h3{font-size:14px;margin:14px 4px 8px}h3 .ic,h3 .emo{font-size:19px}
+.tx{padding:8px 10px;border-radius:16px;gap:10px;margin-bottom:6px}.tx .ti{width:38px;height:38px;font-size:23px;border-radius:12px}
+.tx .tm b{font-size:14px}.tx .ta{font-size:14px}.tx .del{width:32px;height:32px;font-size:15px;border-radius:10px}
+.tot{gap:6px}.tot button{padding:7px 2px;border-radius:14px}.tot button .ic,.tot button .emo{font-size:26px}.tot button small{font-size:10.5px}.tot button b{font-size:11.5px}
+.chips{gap:6px}.chip{padding:7px 2px 6px;border-radius:16px;font-size:11px}.chip .ic,.chip .emo{font-size:30px}
+.kf.big input{font-size:24px}.kf input{padding:9px 0}.fld{padding:10px 12px;border-radius:14px}
+.qa button{padding:6px 9px;font-size:12px}
+.shh{font-size:17px;margin-bottom:10px}.shh>.ic,.shh>.emo{font-size:30px}
+.gs{gap:10px}.grp{border-radius:18px}.grp .gh{padding:9px 12px;gap:8px}.grp .gh>.ic,.grp .gh>.emo{font-size:28px}
+.grp .gh b{font-size:15px}.grp .gh small{font-size:12px}.grp .gh button{width:32px;height:32px;font-size:16px;border-radius:10px}.grp .chev{font-size:18px}
+.gbar{height:6px;margin-top:4px}
+.sts{padding:6px}.st{padding:6px 8px;border-radius:12px;gap:6px;margin-bottom:3px}.st .nm{font-size:14px}.st .no{width:20px;height:20px;font-size:11px;margin-right:6px}
+.st .pay{padding:6px 9px;font-size:12px;border-radius:10px}.st .pay .ic,.st .pay .emo{font-size:16px}.st .sdel{width:30px;height:30px;font-size:13px;border-radius:9px}
+.addst{padding:7px;font-size:13px;border-radius:12px}
+.tile{padding:11px;border-radius:16px}.tile .v{font-size:16px}.tile .ic,.tile .emo{font-size:30px}
+.hist{padding:9px;border-radius:14px}.cb .ti{width:36px;height:36px;font-size:22px}
+nav{padding:5px 4px calc(5px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}nav button{font-size:10.5px;padding:5px 2px;border-radius:14px}nav button .ic,nav button .emo{font-size:23px}
+body{padding-bottom:80px}#toast{bottom:calc(78px + env(safe-area-inset-bottom));font-size:14px;padding:9px 14px}
+.empty .ic,.empty .emo{font-size:44px}
+}
 </style>
 </head>
 <body>
@@ -346,17 +382,19 @@ function rTeach(){const m=V.tm;let pc=0,tot=0;
   const cur=m===mk(today()),un=tot-pc;
   let h=`<div class="cnav"><button onclick="mvM(-1)">‹</button><div class="cl" ${cur?'':'onclick="mvM(0)"'}>${ic(...I.cal)} ${ml(m)}<small>${cur?'Tháng này':'Bấm để về tháng này'}</small></div><button onclick="mvM(1)">›</button></div>
   <div class="card g-teach"><div class="lbl">Học sinh đã đóng tiền</div><div class="bal">${pc} / ${tot}</div><div class="gbar" style="height:12px;margin-top:10px"><i style="width:${tot?pc/tot*100:0}%"></i></div><div class="lbl" style="margin-top:8px">${tot?(un?`Còn ${un} em chưa đóng`:'Đóng đủ hết rồi 🎉'):'Chưa có học sinh'}</div><div class="bigic">${ic(...(un?I.wait:I.party))}</div></div>
-  <div class="note" style="text-align:center">Bấm nút <b>Chưa</b> khi học sinh đóng tiền · bấm tên để sửa / cho nghỉ</div>`;
+  <div class="note" style="text-align:center">Bấm tên nhóm để mở · <b>Chưa</b> → đã đóng · 🗑️ xoá tên</div>`;
   if(!S.groups.length)h+=`<div class="empty">${ic(...I.group)}Chưa có nhóm nào</div>`;
   else{h+='<div class="gs">';
   for(const g of S.groups){const sts=g.st.filter(s=>act(s,m)),pm=g.pay[m]||{},c=sts.filter(s=>pm[s.id]).length;
-    h+=`<div class="grp" style="--c:${g.col}"><div class="gh">${ic(...(sts.length>2?I.group:I.kid))}<div><b>${esc(g.name)}</b><small>${c}/${sts.length} đã đóng</small><div class="gbar"><i style="width:${sts.length?c/sts.length*100:0}%"></i></div></div><button onclick="openG('${g.id}')" aria-label="Sửa nhóm">✎</button></div><div class="sts">`;
+    const op=OPEN.has(g.id);h+=`<div class="grp ${op?'op':''}" style="--c:${g.col}"><div class="gh" onclick="togG('${g.id}')">${ic(...(sts.length>2?I.group:I.kid))}<div><b>${esc(g.name)}</b><small>${c}/${sts.length} đã đóng${!op&&sts.length-c?` · còn ${sts.length-c} em`:''}</small><div class="gbar"><i style="width:${sts.length?c/sts.length*100:0}%"></i></div></div><button onclick="event.stopPropagation();openG('${g.id}')" aria-label="Sửa nhóm">✎</button><span class="chev">▾</span></div>`;if(!op)continue;h+=`<div class="sts">`;
     if(!sts.length)h+=`<div class="note" style="text-align:center">Chưa có học sinh</div>`;
     sts.forEach((s,i)=>{const p=pm[s.id];
-      h+=`<div class="st ${p?'paid':''}"><div class="nm" onclick="openSt('${g.id}','${s.id}')"><span class="no">${i+1}</span>${esc(s.name)}</div><button class="pay" onclick="togPay('${g.id}','${s.id}')">${p?ic(...I.ok)+' Rồi':ic(...I.wait)+' Chưa'}</button></div>`});
+      h+=`<div class="st ${p?'paid':''}"><div class="nm" onclick="openSt('${g.id}','${s.id}')"><span class="no">${i+1}</span>${esc(s.name)}</div><button class="sdel" onclick="delStQ('${g.id}','${s.id}')" aria-label="Xoá">🗑️</button><button class="pay" onclick="togPay('${g.id}','${s.id}')">${p?ic(...I.ok)+' Rồi':ic(...I.wait)+' Chưa'}</button></div>`});
     h+=`<button class="addst" onclick="openSt('${g.id}')">+ Thêm học sinh</button></div></div>`}
   h+='</div>'}
   return h+`<div class="row" style="margin-top:14px"><button class="btn" style="background:linear-gradient(135deg,var(--teach),var(--teach2))" onclick="openG()">+ Tạo nhóm mới</button></div>`}
+const OPEN=new Set();function togG(id){OPEN.has(id)?OPEN.delete(id):OPEN.add(id);render()}
+function delStQ(gid,sid){const g=S.groups.find(x=>x.id===gid),s=g.st.find(x=>x.id===sid);g.st=g.st.filter(x=>x.id!==sid);Object.values(g.pay).forEach(p=>delete p[sid]);save();render();toast('Đã xoá '+s.name)}
 function mvM(n){V.tm=n?addM(V.tm,n):mk(today());render()}
 function openG(id){const g=id?S.groups.find(x=>x.id===id):null;F={gid:id,col:g?g.col:GCOL[S.groups.length%GCOL.length]};
   let h=`<div class="shh">${ic(...I.group)}<span>${g?'Sửa nhóm':'Nhóm mới'}</span><button class="x" onclick="closeS()">✕</button></div>
@@ -367,7 +405,7 @@ function openG(id){const g=id?S.groups.find(x=>x.id===id):null;F={gid:id,col:g?g
   openS(h,'#2563eb');if(!g)setTimeout(()=>$('#gn').focus(),250)}
 function saveG(){const name=$('#gn').value.trim();if(!name){toast('Nhập tên nhóm nha!',1);return}
   if(F.gid)Object.assign(S.groups.find(x=>x.id===F.gid),{name,col:F.col});
-  else S.groups.push({id:uid(),name,fee:0,col:F.col,st:[],pay:{}});
+  else{const id=uid();S.groups.push({id,name,fee:0,col:F.col,st:[],pay:{}});OPEN.add(id)}
   save();closeS();render();toast('Đã lưu nhóm')}
 function delG(){const b=$('#delb');if(!b.dataset.ok){b.dataset.ok=1;b.innerHTML='Bấm lần nữa để xoá nhóm';return}
   S.tx.forEach(t=>{if(t.ref&&t.ref.g===F.gid)delete t.ref});S.groups=S.groups.filter(x=>x.id!==F.gid);save();closeS();render();toast('Đã xoá nhóm')}
@@ -380,18 +418,16 @@ function openSt(gid,sid){const g=S.groups.find(x=>x.id===gid),s=sid?g.st.find(x=
 function saveSt(){const g=S.groups.find(x=>x.id===F.gid);
   if(F.sid){const s=g.st.find(x=>x.id===F.sid);s.name=$('#sn').value.trim()||s.name}
   else{const names=$('#sn').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!names.length){toast('Nhập tên nha!',1);return}
-    names.forEach(n=>g.st.push({id:uid(),name:n,fee:0,from:V.tm,left:null}));toast('Đã thêm '+names.length+' em')}
+    names.forEach(n=>g.st.push({id:uid(),name:n,fee:0,from:V.tm,left:null}));OPEN.add(g.id);toast('Đã thêm '+names.length+' em')}
   save();closeS();render()}
 function leaveSt(){const g=S.groups.find(x=>x.id===F.gid),s=g.st.find(x=>x.id===F.sid);s.left=V.tm;save();closeS();render();toast(s.name+' nghỉ từ '+ml(V.tm))}
 function backSt(gid,sid){const g=S.groups.find(x=>x.id===gid),s=g.st.find(x=>x.id===sid);s.left=null;if(s.from>V.tm)s.from=V.tm;save();closeS();render();toast(s.name+' học lại 🎉')}
 function delSt(){const b=$('#delb');if(!b.dataset.ok){b.dataset.ok=1;b.innerHTML='Bấm lần nữa để xoá';return}
   const g=S.groups.find(x=>x.id===F.gid);g.st=g.st.filter(x=>x.id!==F.sid);Object.values(g.pay).forEach(p=>delete p[F.sid]);
   S.tx.forEach(t=>{if(t.ref&&t.ref.s===F.sid)delete t.ref});save();closeS();render();toast('Đã xoá học sinh')}
-function togPay(gid,sid){const g=S.groups.find(x=>x.id===gid),s=g.st.find(x=>x.id===sid),m=V.tm,p=(g.pay[m]||{})[sid];F={gid,sid};
+function togPay(gid,sid){const g=S.groups.find(x=>x.id===gid),s=g.st.find(x=>x.id===sid),m=V.tm,p=(g.pay[m]||{})[sid];
   if(!p){(g.pay[m]=g.pay[m]||{})[sid]={d:today()};save();render();toast(s.name+' đã đóng ✅');return}
-  openS(`<div class="shh">${ic(...I.ok)}<span>${esc(s.name)}</span><button class="x" onclick="closeS()">✕</button></div>
-   <div class="note" style="font-size:15px">Đã đóng ${ml(m)} (đánh dấu ngày ${fd(p.d)})</div>
-   <div class="row"><button class="btn del" onclick="unPay()">${ic(...I.wait)} Đổi lại thành chưa đóng</button></div>`,'#059669')}
+  if(p.tx)S.tx=S.tx.filter(t=>t.id!==p.tx);delete g.pay[m][sid];save();render();toast(s.name+': chưa đóng')}
 function unPay(){const g=S.groups.find(x=>x.id===F.gid),m=V.tm,p=g.pay[m][F.sid];if(p.tx)S.tx=S.tx.filter(t=>t.id!==p.tx);delete g.pay[m][F.sid];save();closeS();render();toast('Đã đổi lại chưa đóng')}
 
 /* ---------- summary ---------- */
