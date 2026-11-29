@@ -136,6 +136,15 @@ textarea.fld{min-height:120px;resize:vertical}
 .st .pay{padding:10px 14px;font-size:14px}
 .hist .hr small{font-size:11px;color:var(--mut)}
 .cb{cursor:pointer}
+.kf{display:flex;align-items:center;border:3px solid #e2e8f0;border-radius:18px;background:#fff;padding:0 14px;margin-bottom:4px}
+.kf:focus-within{border-color:var(--c,var(--acc))}
+.kf input{flex:1;min-width:0;border:0;outline:none;background:none;font:inherit;font-size:17px;font-weight:800;padding:12px 0;color:var(--ink);text-align:right}
+.kf span{font-weight:800;color:var(--mut);margin-left:6px;font-size:14px}
+.kf.big input{font-size:30px;color:var(--c)}.kf.big span{font-size:18px}
+.kp{font-size:13px;font-weight:800;color:var(--c,var(--acc));margin:0 8px 10px;text-align:right;min-height:16px}
+.tx .del{border:0;background:#fee2e2;width:38px;height:38px;border-radius:12px;font-size:18px;flex:none;cursor:pointer}
+#toast button{pointer-events:auto;border:0;background:#fff;color:var(--ink);font:inherit;font-weight:800;border-radius:12px;padding:6px 12px;margin-left:10px;cursor:pointer}
+#toast{display:flex;align-items:center;justify-content:center;white-space:nowrap;gap:4px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .tile{border-radius:22px;padding:14px;color:#fff;position:relative;overflow:hidden;box-shadow:0 10px 20px -10px var(--sh),inset 0 -5px 0 rgba(0,0,0,.12)}
 .tile .ic,.tile .emo{font-size:40px;position:absolute;right:6px;bottom:4px;opacity:.95}
@@ -186,7 +195,8 @@ const DEF=()=>({init:{tp:0,tcb:0},limit:5000000,cday:24,auto:true,tx:[],groups:[
 S=Object.assign(DEF(),S||{});
 S.tx.forEach(t=>{if(t.c==='Quần áo si')t.c='Quần áo'});
 if(!S.v2){if(S.limit===4000000)S.limit=5000000;S.v2=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function save(){S.mt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Không lưu được dữ liệu!',1)}if(SY){clearTimeout(syncT);setSync('wait');syncT=setTimeout(push,1500)}}
+let UNDO=null,undoAt=0;
+function save(){try{UNDO=localStorage.getItem(KEY);undoAt=Date.now()}catch(e){}S.mt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Không lưu được dữ liệu!',1)}if(SY){clearTimeout(syncT);setSync('wait');syncT=setTimeout(push,1500)}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -242,7 +252,7 @@ function txList(list,emptyMsg){
     const c=catOf(t),pos=t.k==='in'||t.k==='toTP'||t.k==='tcbIn',cls=t.k==='toTCB'?'save':pos?'plus':'minus';
     const sign=(V.tab==='tcb')?(t.k==='toTP'?'−':'+'):(pos?'+':'−');
     const cl2=V.tab==='tcb'?(t.k==='toTP'?'minus':'plus'):cls;
-    h+=`<div class="tx" style="--c:${c.col}" onclick="openTx(null,'${t.id}')"><div class="ti">${ic(...c.i)}</div><div class="tm"><b>${esc(c.n)}</b>${t.n?`<small>${esc(t.n)}</small>`:''}</div><div class="ta ${cl2}">${sign}${fm(t.a)}</div></div>`}
+    h+=`<div class="tx" style="--c:${c.col}" onclick="openTx(null,'${t.id}')"><div class="ti">${ic(...c.i)}</div><div class="tm"><b>${esc(c.n)}</b>${t.n?`<small>${esc(t.n)}</small>`:''}</div><div class="ta ${cl2}">${sign}${fm(t.a)}</div><button class="del" onclick="event.stopPropagation();quickDel('${t.id}')" aria-label="Xoá">🗑️</button></div>`}
   return h}
 function rTP(){const st=stat(V.ci),b=bal();
   const bk=S.tx.length>5&&(!S.lastBak||dd(S.lastBak,today())>=7);
@@ -284,7 +294,7 @@ function openTx(mode,id){
   let h=`<div class="shh">${ic(...meta[1])}<span>${t?'Sửa':meta[0]}</span><button class="x" onclick="closeS()">✕</button></div>`;
   if(L)h+=`<div class="chips">${L.map((x,i)=>`<button class="chip ${F.c===i?'on':''}" style="--c:${x.col}" onclick="pickC(${i})">${ic(...x.i)}${x.s||x.c}</button>`).join('')}</div>`;
   h+=`<input class="fld" id="fn" placeholder="${L?'Ghi thêm nội dung / tự điền…':'Ghi chú (tuỳ chọn)'}" value="${esc(note)}">
-  <input class="fld big" id="fa" inputmode="numeric" placeholder="0đ" value="${t?t.a.toLocaleString('vi-VN'):''}" oninput="fmtIn(this)">
+  ${kField('fa',t?t.a:0,1)}
   <div class="qa">${[10e3,20e3,50e3,100e3,200e3,500e3,1e6].map(v=>`<button onclick="addA(${v})">+${fs(v)}</button>`).join('')}<button onclick="addA(0)">Xoá</button></div>`;
   if(mode==='tcb')h+=`<div class="tog ${F.fromTP?'on':''}" id="tg" onclick="F.fromTP=!F.fromTP;this.classList.toggle('on')"><span>Tiền lấy từ TPBank (trừ bên TP)</span><div class="sw"></div></div>`;
   h+=`<input class="fld" type="date" id="fdt" value="${t?t.d:today()}">
@@ -294,11 +304,17 @@ function openTx(mode,id){
   if(!t)setTimeout(()=>$('#fa').focus(),250);
 }
 function pickC(i){F.c=F.c===i?null:i;document.querySelectorAll('.chip').forEach((b,j)=>b.classList.toggle('on',j===F.c));
-  const L=F.mode==='in'?CIN:COUT;if(F.c!==null&&L[F.c].a&&!num($('#fa').value))$('#fa').value=L[F.c].a.toLocaleString('vi-VN');if(F.c!==null&&L[F.c].free)$('#fn').focus();else $('#fa').focus()}
+  const L=F.mode==='in'?CIN:COUT;if(F.c!==null&&L[F.c].a&&!kv($('#fa')))setK($('#fa'),L[F.c].a);if(F.c!==null&&L[F.c].free)$('#fn').focus();else $('#fa').focus()}
 function fmtIn(el){const n=num(el.value);el.value=n?n.toLocaleString('vi-VN'):''}
-function addA(v){const el=$('#fa');const n=v?num(el.value)+v:0;el.value=n?n.toLocaleString('vi-VN'):''}
+/* ô tiền tính theo nghìn: gõ 222 = 222.000đ, gõ 35,5 = 35.500đ */
+function kField(id,full,big){return `<div class="kf${big?' big':''}"><input id="${id}" inputmode="decimal" placeholder="0" value="${full?k2s(full):''}" oninput="kIn(this)"><span>nghìn</span></div><div class="kp" id="${id}_p">${full?'= '+fm(full):'Gõ 222 = 222.000đ'}</div>`}
+const k2s=full=>{const k=full/1000;const[i,d]=String(Math.round(k*1000)/1000).split('.');return (+i).toLocaleString('vi-VN')+(d?','+d:'')};
+function kv(el){if(!el)return 0;const v=el.value.replace(/\./g,'').replace(',','.');return Math.round((parseFloat(v)||0)*1000)}
+function kIn(el){let v=el.value.replace(/[^\d,]/g,'');const p=v.split(',');let i=p[0].replace(/^0+(?=\d)/,''),d=p.length>1?','+p.slice(1).join('').slice(0,3):'';el.value=(i?(+i).toLocaleString('vi-VN'):(d?'0':''))+d;const n=kv(el),pv=$('#'+el.id+'_p');if(pv)pv.textContent=n?'= '+fm(n):'Gõ 222 = 222.000đ'}
+function setK(el,full){el.value=full?k2s(full):'';kIn(el)}
+function addA(v){const el=$('#fa');setK(el,v?kv(el)+v:0)}
 function saveTx(){
-  const a=num($('#fa').value);if(!a){toast('Nhập số tiền nha!',1);$('#fa').focus();return}
+  const a=kv($('#fa'));if(!a){toast('Nhập số tiền nha!',1);$('#fa').focus();return}
   let n=$('#fn').value.trim(),d=$('#fdt').value||today(),k,c;const m=F.mode;
   if(m==='in'||m==='out'){const L=m==='in'?CIN:COUT,ch=F.c!==null?L[F.c]:null;
     if(ch&&ch.k){k=ch.k;c=ch.c}
@@ -317,6 +333,7 @@ function saveTx(){
   else if(k==='out')toast(`Còn ${fm(S.limit-after)} nữa là tới ${fs(S.limit)}`);
   else toast('Đã lưu ✨');
 }
+function quickDel(id){const t=S.tx.find(x=>x.id===id);if(!t)return;if(t.ref){const g=S.groups.find(x=>x.id===t.ref.g);if(g&&g.pay[t.ref.m])delete g.pay[t.ref.m][t.ref.s]}S.tx=S.tx.filter(x=>x.id!==id);save();render();toast('Đã xoá '+fm(t.a))}
 function delTx(){const b=$('#delb');if(!b.dataset.ok){b.dataset.ok=1;b.innerHTML='Bấm lần nữa để xoá';return}
   const t=S.tx.find(x=>x.id===F.id);if(t&&t.ref){const g=S.groups.find(x=>x.id===t.ref.g);if(g&&g.pay[t.ref.m])delete g.pay[t.ref.m][t.ref.s]}
   S.tx=S.tx.filter(x=>x.id!==F.id);save();closeS();render();toast('Đã xoá')}
@@ -351,9 +368,9 @@ function openG(id){const g=id?S.groups.find(x=>x.id===id):null;F={gid:id,col:g?g
 function saveG(){const name=$('#gn').value.trim();if(!name){toast('Nhập tên nhóm nha!',1);return}
   if(F.gid)Object.assign(S.groups.find(x=>x.id===F.gid),{name,col:F.col});
   else S.groups.push({id:uid(),name,fee:0,col:F.col,st:[],pay:{}});
-  save();closeS();render()}
+  save();closeS();render();toast('Đã lưu nhóm')}
 function delG(){const b=$('#delb');if(!b.dataset.ok){b.dataset.ok=1;b.innerHTML='Bấm lần nữa để xoá nhóm';return}
-  S.tx.forEach(t=>{if(t.ref&&t.ref.g===F.gid)delete t.ref});S.groups=S.groups.filter(x=>x.id!==F.gid);save();closeS();render()}
+  S.tx.forEach(t=>{if(t.ref&&t.ref.g===F.gid)delete t.ref});S.groups=S.groups.filter(x=>x.id!==F.gid);save();closeS();render();toast('Đã xoá nhóm')}
 function openSt(gid,sid){const g=S.groups.find(x=>x.id===gid),s=sid?g.st.find(x=>x.id===sid):null;F={gid,sid};
   let h=`<div class="shh">${ic(...I.kid)}<span>${s?'Học sinh':'Thêm học sinh'}</span><button class="x" onclick="closeS()">✕</button></div><div class="note">${esc(g.name)}</div>`;
   h+=s?`<div class="flbl">Tên</div><input class="fld" id="sn" value="${esc(s.name)}">`:`<div class="flbl">Tên học sinh — mỗi dòng 1 em</div><textarea class="fld" id="sn" placeholder="Nguyễn Văn A&#10;Trần Thị B"></textarea>`;
@@ -369,13 +386,13 @@ function leaveSt(){const g=S.groups.find(x=>x.id===F.gid),s=g.st.find(x=>x.id===
 function backSt(gid,sid){const g=S.groups.find(x=>x.id===gid),s=g.st.find(x=>x.id===sid);s.left=null;if(s.from>V.tm)s.from=V.tm;save();closeS();render();toast(s.name+' học lại 🎉')}
 function delSt(){const b=$('#delb');if(!b.dataset.ok){b.dataset.ok=1;b.innerHTML='Bấm lần nữa để xoá';return}
   const g=S.groups.find(x=>x.id===F.gid);g.st=g.st.filter(x=>x.id!==F.sid);Object.values(g.pay).forEach(p=>delete p[F.sid]);
-  S.tx.forEach(t=>{if(t.ref&&t.ref.s===F.sid)delete t.ref});save();closeS();render()}
+  S.tx.forEach(t=>{if(t.ref&&t.ref.s===F.sid)delete t.ref});save();closeS();render();toast('Đã xoá học sinh')}
 function togPay(gid,sid){const g=S.groups.find(x=>x.id===gid),s=g.st.find(x=>x.id===sid),m=V.tm,p=(g.pay[m]||{})[sid];F={gid,sid};
   if(!p){(g.pay[m]=g.pay[m]||{})[sid]={d:today()};save();render();toast(s.name+' đã đóng ✅');return}
   openS(`<div class="shh">${ic(...I.ok)}<span>${esc(s.name)}</span><button class="x" onclick="closeS()">✕</button></div>
    <div class="note" style="font-size:15px">Đã đóng ${ml(m)} (đánh dấu ngày ${fd(p.d)})</div>
    <div class="row"><button class="btn del" onclick="unPay()">${ic(...I.wait)} Đổi lại thành chưa đóng</button></div>`,'#059669')}
-function unPay(){const g=S.groups.find(x=>x.id===F.gid),m=V.tm,p=g.pay[m][F.sid];if(p.tx)S.tx=S.tx.filter(t=>t.id!==p.tx);delete g.pay[m][F.sid];save();closeS();render()}
+function unPay(){const g=S.groups.find(x=>x.id===F.gid),m=V.tm,p=g.pay[m][F.sid];if(p.tx)S.tx=S.tx.filter(t=>t.id!==p.tx);delete g.pay[m][F.sid];save();closeS();render();toast('Đã đổi lại chưa đóng')}
 
 /* ---------- summary ---------- */
 const saved=s=>s.toTCB+s.tcbIn-s.toTP;
@@ -429,7 +446,7 @@ function addPer(d){if(!d)return;S.per=S.per||[];if(S.per.includes(d)){toast('Ng�
   if(S.per.some(x=>Math.abs(dd(x,d))<10)){toast('Gần quá lần trước, kiểm tra lại ngày nha',1)}
   S.per.push(d);save();render();const r=perData().rows.find(x=>x.d===d);toast(r&&r.diff!=null?'🍓 '+stTxt(r.diff):'🍓 Đã ghi')}
 function perMenu(d){openS(`<div class="shh">${ic(...I.berry)}<span>${fd(d)}/${d.slice(0,4)}</span><button class="x" onclick="closeS()">✕</button></div>
-  <div class="row"><button class="btn del" id="delb" onclick="if(!this.dataset.ok){this.dataset.ok=1;this.textContent='Bấm lần nữa để xoá';return}S.per=S.per.filter(x=>x!=='${d}');save();closeS();render()">${ic(...I.trash)} Xoá ngày này</button></div>`,'#db2777')}
+  <div class="row"><button class="btn del" id="delb" onclick="if(!this.dataset.ok){this.dataset.ok=1;this.textContent='Bấm lần nữa để xoá';return}S.per=S.per.filter(x=>x!=='${d}');save();closeS();render();toast('Đã xoá ngày')">${ic(...I.trash)} Xoá ngày này</button></div>`,'#db2777')}
 
 /* ---------- celebrate ---------- */
 const GOAL=10000000;
@@ -447,9 +464,9 @@ let celebrated={};
 function openSet(first){
   openS(`<div class="shh">${ic(...I.gear)}<span>${first?'Bắt đầu nào!':'Cài đặt'}</span>${first?'':'<button class="x" onclick="closeS()">✕</button>'}</div>
   <div class="note">Số dư ban đầu (lúc bắt đầu dùng app)</div>
-  <div class="row" style="margin:0"><div style="flex:1"><div class="lbl" style="color:#7c3aed;margin:0 4px 4px">${ic(...I.tp)} TPBank</div><input class="fld" id="it" inputmode="numeric" value="${S.init.tp?S.init.tp.toLocaleString('vi-VN'):''}" placeholder="0" oninput="fmtIn(this)"></div>
-  <div style="flex:1"><div class="lbl" style="color:#e11d48;margin:0 4px 4px">${ic(...I.tcb)} Techcombank</div><input class="fld" id="ib" inputmode="numeric" value="${S.init.tcb?S.init.tcb.toLocaleString('vi-VN'):''}" placeholder="0" oninput="fmtIn(this)"></div></div>
-  <div class="row" style="margin:0"><div style="flex:2"><div class="lbl" style="color:#dc2626;margin:0 4px 4px">${ic(...I.warn)} Cảnh báo khi chi quá</div><input class="fld" id="il" inputmode="numeric" value="${S.limit.toLocaleString('vi-VN')}" oninput="fmtIn(this)"></div>
+  <div class="row" style="margin:0"><div style="flex:1"><div class="lbl" style="color:#7c3aed;margin:0 4px 4px">${ic(...I.tp)} TPBank</div>${kField('it',S.init.tp)}</div>
+  <div style="flex:1"><div class="lbl" style="color:#e11d48;margin:0 4px 4px">${ic(...I.tcb)} Techcombank</div>${kField('ib',S.init.tcb)}</div></div>
+  <div class="row" style="margin:0"><div style="flex:2"><div class="lbl" style="color:#dc2626;margin:0 4px 4px">${ic(...I.warn)} Cảnh báo khi chi quá</div>${kField('il',S.limit)}</div>
   <div style="flex:1"><div class="lbl" style="color:#d97706;margin:0 4px 4px">${ic(...I.cal)} Ngày đầu kỳ</div><input class="fld" id="icd" inputmode="numeric" value="${S.cday}"></div></div>
   <div class="row"><button class="btn" style="background:linear-gradient(135deg,var(--tp),var(--tp2))" onclick="saveSet()">${ic(...I.ok)} Lưu</button></div>
   ${first?`<div class="row"><button class="btn sm ghost" onclick="pasteSheet()">📥 Đã có dữ liệu từ máy cũ? Dán vào đây</button></div>`:''}
@@ -461,7 +478,7 @@ function openSet(first){
   <div class="note">${S.lastBak?'Lần sao lưu gần nhất: '+fd(S.lastBak)+'/'+S.lastBak.slice(0,4):'Chưa sao lưu lần nào'}</div>
   <div class="row"><button class="btn sm ghost" onclick="doExp()">${ic(...I.save)} Tải file về máy</button><button class="btn sm ghost" onclick="$('#imp').click()">${ic(...I.from)} Khôi phục</button></div>
   <div class="row"><button class="btn sm del" id="delb" onclick="wipe()">${ic(...I.trash)} Xoá hết dữ liệu</button></div>`}`,'#7c3aed')}
-function saveSet(){S.init.tp=num($('#it').value);S.init.tcb=num($('#ib').value);S.limit=num($('#il').value)||5000000;
+function saveSet(){S.init.tp=kv($('#it'));S.init.tcb=kv($('#ib'));S.limit=kv($('#il'))||5000000;
   let cd=num($('#icd').value);S.cday=cd>=1&&cd<=28?cd:24;S.ready=true;V.ci=cyc(today());save();closeS();render();toast('Đã lưu ✨')}
 async function doShare(){const txt=JSON.stringify(S);const f=new File([txt],'vi-chi-tieu-'+today()+'.json',{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Sao lưu Ví Vân Anh'});S.lastBak=today();save();toast('Đã gửi bản sao lưu ✨')}catch(e){}}else doExp()}
@@ -508,7 +525,8 @@ function doPaste(){let t=$('#pdt').value.trim();const i=t.indexOf('VIVANANH:');i
   let d;try{d=JSON.parse(t);if(!Array.isArray(d.tx))throw 0}catch(e){toast('Dữ liệu không đúng, copy lại nha',1);return}
   const b=$('#pdb');if((S.tx.length||S.groups.length)&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Máy này đang có dữ liệu — bấm lần nữa để thay';return}
   S=Object.assign(DEF(),d);S.ready=true;save();closeS();V.ci=cyc(today());render();toast('Đã chuyển dữ liệu xong 🎉')}
-let tt;function toast(m,w){const t=$('#toast');t.textContent=m;t.className='on'+(w?' warn':'');clearTimeout(tt);tt=setTimeout(()=>t.className=w?'warn':'',2600)}
+let tt;function toast(m,w){const t=$('#toast');const u=UNDO&&Date.now()-undoAt<800;t.innerHTML='';t.append(m);if(u){const b=document.createElement('button');b.textContent='↩ Hoàn tác';b.onclick=undo;t.append(b)}t.className='on'+(w?' warn':'');clearTimeout(tt);tt=setTimeout(()=>t.className=w?'warn':'',u?5000:2600)}
+function undo(){if(!UNDO)return;S=Object.assign(DEF(),JSON.parse(UNDO));UNDO=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}closeS();render();$('#toast').className='';setTimeout(()=>{const t=$('#toast');t.textContent='Đã hoàn tác ↩';t.className='on';clearTimeout(tt);tt=setTimeout(()=>t.className='',1800)},50)}
 
 initNav();render();
 (function(){const m=location.hash.match(/^#sync=(.+)$/);if(m){history.replaceState(null,'',location.pathname);try{const[u,k]=atob(m[1]).split('|');connect(u,k).then(()=>{if(!S.ready)openSet(1)});return}catch(e){}}
