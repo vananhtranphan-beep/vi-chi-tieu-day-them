@@ -292,9 +292,8 @@ function txList(list,emptyMsg){
   return h}
 function rTP(){const st=stat(V.ci),b=bal();
   const bk=S.tx.length>5&&(!S.lastBak||dd(S.lastBak,today())>=7);
-  return (bk?`<div class="card w" style="display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer" onclick="doShare()"><span style="font-size:34px">${ic(...I.save)}</span><div style="flex:1;font-weight:800">Đã lâu chưa sao lưu<br><small style="color:var(--mut)">Bấm để gửi bản sao lưu sang Gmail / Drive</small></div></div>`:'')+cnav()+`<div class="card g-tp"><div class="lbl">Số dư TPBank</div><div class="bal">${fm(b.tp)}</div><div class="bigic">${ic(...I.card)}</div></div>
+  return (bk?`<div class="card w" style="display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer" onclick="doShare()"><span style="font-size:34px">${ic(...I.save)}</span><div style="flex:1;font-weight:800">Đã lâu chưa sao lưu<br><small style="color:var(--mut)">Bấm để gửi bản sao lưu sang Gmail / Drive</small></div></div>`:'')+cnav()+`<div class="card g-tp"><div style="display:flex;gap:10px;position:relative;z-index:1"><div style="flex:1"><div class="lbl">${ic(...I.in)} Thu tháng này</div><div class="bal" style="font-size:22px">${fm(st.in)}</div></div><div style="flex:1"><div class="lbl">${ic(...I.out)} Chi tháng này</div><div class="bal" style="font-size:22px">${fm(st.out)}</div></div></div><div style="border-top:2px solid #ffffff55;margin-top:10px;padding-top:8px"><div class="lbl">Còn lại (thu − chi)</div><div class="bal">${fm(st.in-st.out)}</div></div><div class="lbl" style="margin-top:4px">Chuyển sang Techcom: ${fm(st.toTCB)} (không tính vào thu chi)</div></div>
   ${limCard(st)}
-  <div class="row">${mini('#059669',I.in,'Thu',fm(st.in))}${mini('#ea580c',I.out,'Chi',fm(st.out))}${mini('#e11d48',I.tcb,'Gửi TCB',fm(st.toTCB))}</div>
   <div class="row"><button class="btn" style="background:linear-gradient(135deg,var(--in),var(--in2))" onclick="openTx('in')">${ic(...I.in)} Thu</button><button class="btn" style="background:linear-gradient(135deg,var(--out),var(--out2))" onclick="openTx('out')">${ic(...I.out)} Chi</button></div>
   <h3>${ic(...I.sum)} Tổng từng mục</h3>${totGrid(st)}
   <h3>${ic(...I.cal)} Lịch sử tháng</h3>${txList(S.tx.filter(t=>inC(t,V.ci)&&t.k!=='tcbIn'),'Bấm Thu / Chi để ghi')}`}
@@ -438,9 +437,8 @@ function rSum(){const st=stat(V.ci),[a,b]=crange(V.ci),bb=bal(b>today()?today():
   <div class="tiles">
   <div class="tile g-in"><div class="lbl">Thu</div><div class="v">${fm(st.in)}</div>${ic(...I.in)}</div>
   <div class="tile g-out"><div class="lbl">Chi</div><div class="v">${fm(st.out)}</div>${ic(...I.out)}</div>
-  <div class="tile g-tp"><div class="lbl">Còn ở TPBank</div><div class="v">${fm(bb.tp)}</div>${ic(...I.tp)}</div>
+  <div class="tile g-tp"><div class="lbl">Còn lại (thu − chi)</div><div class="v">${fm(st.in-st.out)}</div>${ic(...I.money)}</div>
   <div class="tile g-sum"><div class="lbl">Còn ở Techcom</div><div class="v">${fm(bb.tcb)}</div>${ic(...I.gem)}</div>
-  <div class="tile g-teach full"><div class="lbl">Tổng tiền (2 thẻ)</div><div class="v">${fm(bb.tp+bb.tcb)}</div>${ic(...I.money)}</div>
   </div>${limCard(st)}`;
   const cats=Object.entries(st.cat).sort((x,y)=>y[1]-x[1]),mx=cats.length?cats[0][1]:1;
   h+=`<h3>${ic(...I.out)} Chi vào đâu</h3>`;
@@ -499,8 +497,8 @@ let celebrated={};
 /* ---------- settings ---------- */
 function openSet(first){
   openS(`<div class="shh">${ic(...I.gear)}<span>${first?'Bắt đầu nào!':'Cài đặt'}</span>${first?'':'<button class="x" onclick="closeS()">✕</button>'}</div>
-  <div class="note">Số dư ban đầu (lúc bắt đầu dùng app)</div>
-  <div class="row" style="margin:0"><div style="flex:1"><div class="lbl" style="color:#7c3aed;margin:0 4px 4px">${ic(...I.tp)} TPBank</div>${kField('it',S.init.tp)}</div>
+  <div class="note">Số dư Techcombank hiện tại</div>
+  <div class="row" style="margin:0"><div style="display:none">${kField('it',S.init.tp)}</div>
   <div style="flex:1"><div class="lbl" style="color:#e11d48;margin:0 4px 4px">${ic(...I.tcb)} Techcombank</div>${kField('ib',S.init.tcb)}</div></div>
   <div class="row" style="margin:0"><div style="flex:2"><div class="lbl" style="color:#dc2626;margin:0 4px 4px">${ic(...I.warn)} Cảnh báo khi chi quá</div>${kField('il',S.limit)}</div>
   <div style="flex:1"><div class="lbl" style="color:#d97706;margin:0 4px 4px">${ic(...I.cal)} Ngày đầu kỳ</div><input class="fld" id="icd" inputmode="numeric" value="${S.cday}"></div></div>
