@@ -251,7 +251,7 @@ const ml=m=>'Tháng '+(+m.slice(5))+'/'+m.slice(0,4);
 let V={tab:'tp',ci:cyc(today()),tm:mk(today())};
 try{const t=sessionStorage.getItem('tab');if(t)V.tab=t}catch(e){}
 
-function stat(c){const[a,b]=crange(c),r={in:0,out:0,toTCB:0,toTP:0,tcbIn:0,cat:{}};for(const t of S.tx){if(t.d<a||t.d>b)continue;r[t.k]+=t.a;if(t.k==='out')r.cat[t.c]=(r.cat[t.c]||0)+t.a}return r}
+function stat(c){const[a,b]=crange(c),r={in:0,out:0,toTCB:0,toTP:0,tcbIn:0,cat:{},icat:{}};for(const t of S.tx){if(t.d<a||t.d>b)continue;r[t.k]+=t.a;if(t.k==='out')r.cat[t.c]=(r.cat[t.c]||0)+t.a;if(t.k==='in')r.icat[t.c]=(r.icat[t.c]||0)+t.a}return r}
 function bal(upto){let tp=S.init.tp,tcb=S.init.tcb;for(const t of S.tx){if(upto&&t.d>upto)continue;const a=t.a;if(t.k==='in')tp+=a;else if(t.k==='out')tp-=a;else if(t.k==='toTCB'){tp-=a;tcb+=a}else if(t.k==='toTP'){tp+=a;tcb-=a}else if(t.k==='tcbIn')tcb+=a}return{tp,tcb}}
 function catOf(t){
   if(t.k==='toTCB')return{i:I.tcb,col:'#e11d48',n:'Chuyển sang Techcombank'};
@@ -295,13 +295,16 @@ function rTP(){const st=stat(V.ci),b=bal();
   return (bk?`<div class="card w" style="display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer" onclick="doShare()"><span style="font-size:34px">${ic(...I.save)}</span><div style="flex:1;font-weight:800">Đã lâu chưa sao lưu<br><small style="color:var(--mut)">Bấm để gửi bản sao lưu sang Gmail / Drive</small></div></div>`:'')+cnav()+`<div class="card g-tp"><div style="display:flex;gap:10px;position:relative;z-index:1"><div style="flex:1"><div class="lbl">${ic(...I.in)} Thu tháng này</div><div class="bal" style="font-size:22px">${fm(st.in)}</div></div><div style="flex:1"><div class="lbl">${ic(...I.out)} Chi tháng này</div><div class="bal" style="font-size:22px">${fm(st.out)}</div></div></div><div style="border-top:2px solid #ffffff55;margin-top:10px;padding-top:8px"><div class="lbl">Còn lại (thu − chi)</div><div class="bal">${fm(st.in-st.out)}</div></div><div class="lbl" style="margin-top:4px">Chuyển sang Techcom: ${fm(st.toTCB)} (không tính vào thu chi)</div></div>
   ${limCard(st)}
   <div class="row"><button class="btn" style="background:linear-gradient(135deg,var(--in),var(--in2))" onclick="openTx('in')">${ic(...I.in)} Thu</button><button class="btn" style="background:linear-gradient(135deg,var(--out),var(--out2))" onclick="openTx('out')">${ic(...I.out)} Chi</button></div>
-  <h3>${ic(...I.sum)} Tổng từng mục</h3>${totGrid(st)}
+  <h3>${ic(...I.in)} Tổng thu từng mục</h3>${itotGrid(st)}
+  <h3>${ic(...I.out)} Tổng chi từng mục</h3>${totGrid(st)}
   <h3>${ic(...I.cal)} Lịch sử tháng</h3>${txList(S.tx.filter(t=>inC(t,V.ci)&&t.k!=='tcbIn'),'Bấm Thu / Chi để ghi')}`}
+function itotGrid(st){const names=CIN.filter(x=>!x.free).map(x=>x.c);Object.keys(st.icat).forEach(c=>{if(!names.includes(c))names.push(c)});
+  return `<div class="tot">${names.map(c=>{const ci=catOf({k:'in',c}),v=st.icat[c]||0;return `<button style="--c:${ci.col}" onclick="openCat(this.dataset.c,'in')" data-c="${esc(c)}">${ic(...ci.i)}<small>${esc(c)}</small><b>${v?fs(v):'0đ'}</b></button>`}).join('')}</div>`}
 function totGrid(st){const names=COUT.filter(x=>!x.k&&!x.free).map(x=>x.c);Object.keys(st.cat).forEach(c=>{if(!names.includes(c))names.push(c)});
   return `<div class="tot">${names.map(c=>{const ci=catOf({k:'out',c}),v=st.cat[c]||0;return `<button style="--c:${ci.col}" onclick="openCat(this.dataset.c)" data-c="${esc(c)}">${ic(...ci.i)}<small>${esc(c)}</small><b>${v?fs(v):'0đ'}</b></button>`}).join('')}</div>`}
-function openCat(c){const ci=catOf({k:'out',c}),now=V.ci,sum=f=>S.tx.filter(t=>t.k==='out'&&t.c===c&&f(t)).reduce((a,t)=>a+t.a,0),
+function openCat(c,k){k=k||'out';const ci=catOf({k,c}),now=V.ci,sum=f=>S.tx.filter(t=>t.k===k&&t.c===c&&f(t)).reduce((a,t)=>a+t.a,0),
   m0=sum(t=>inC(t,now)),m1=sum(t=>inC(t,now-1)),y=new Date().getFullYear(),yr=sum(t=>t.d.startsWith(y+'')),all=sum(()=>1),
-  list=S.tx.filter(t=>t.k==='out'&&t.c===c&&inC(t,now));const[a,b]=crange(now);
+  list=S.tx.filter(t=>t.k===k&&t.c===c&&inC(t,now));const[a,b]=crange(now);
   openS(`<div class="shh">${ic(...ci.i)}<span>${esc(c)}</span><button class="x" onclick="closeS()">✕</button></div>
   <div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile full" style="background:linear-gradient(135deg,${ci.col},color-mix(in srgb,${ci.col} 55%,#fff));--sh:${ci.col}"><div class="lbl">Tháng này ${fd(a)}→${fd(b)} · ${list.length} lần</div><div class="v" style="font-size:26px">${fm(m0)}</div></div>
   ${mini(ci.col,I.cal,'Tháng trước',fm(m1))}${mini(ci.col,I.chart,'Năm '+y,fm(yr))}<div class="tile full" style="background:#fff;color:var(--ink);box-shadow:0 4px 0 #0000001a"><div class="lbl" style="color:${ci.col}">Tổng từ trước tới giờ</div><div class="v">${fm(all)}</div></div></div>
@@ -562,7 +565,7 @@ function doPaste(){let t=$('#pdt').value.trim();const i=t.indexOf('VIVANANH:');i
 let tt;function toast(m,w){const t=$('#toast');const u=UNDO&&Date.now()-undoAt<800;t.innerHTML='';t.append(m);if(u){const b=document.createElement('button');b.textContent='↩ Hoàn tác';b.onclick=undo;t.append(b)}t.className='on'+(w?' warn':'');clearTimeout(tt);tt=setTimeout(()=>t.className=w?'warn':'',u?5000:2600)}
 function undo(){if(!UNDO)return;S=Object.assign(DEF(),JSON.parse(UNDO));UNDO=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}closeS();render();$('#toast').className='';setTimeout(()=>{const t=$('#toast');t.textContent='Đã hoàn tác ↩';t.className='on';clearTimeout(tt);tt=setTimeout(()=>t.className='',1800)},50)}
 
-const APPV='202612012338';
+const APPV='202612020004';
 async function checkUpd(){try{const t=await fetch('/?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV){toast('Đang cập nhật bản mới…');setTimeout(()=>location.reload(),700)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setTimeout(checkUpd,1500);
 initNav();render();
