@@ -231,6 +231,8 @@ const KEY='vi_vananh_v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const DEF=()=>({init:{tp:0,tcb:0},limit:5000000,cday:24,auto:true,tx:[],groups:[],per:[],ready:false});
 S=Object.assign(DEF(),S||{});
+const nv=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ').trim();
+S.tx.forEach(t=>{if(t.k==='out'&&t.c!=='Đi đám'&&/di dam|dam cuoi|dam gio|dam ma|tan gia|an cuoi|dam tang|thoi noi|day thang/.test(nv(t.c))){const old=t.c;t.c='Đi đám';if(nv(old)!=='di dam')t.n=old+(t.n?' · '+t.n:'')}});
 S.tx.forEach(t=>{if(t.c==='Quần áo si')t.c='Quần áo';if(t.k==='in'&&t.c==='Dạy ngoài')t.c='Dạy'});
 if(!S.v2){if(S.limit===4000000)S.limit=5000000;S.v2=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let UNDO=null,undoAt=0;
@@ -368,6 +370,7 @@ function saveTx(){
     else{k=m;if(ch&&!ch.free)c=ch.c;else if(n){c=n;n=''}else c=m==='in'?'Thu khác':'Khác'}}
   else if(m==='tcb'){k=F.fromTP?'toTCB':'tcbIn';c=F.fromTP?'Chuyển sang Techcombank':'Nhận vào Techcombank'}
   else{k='toTP';c='Chuyển về TPBank'}
+  if(k==='out'&&c!=='Đi đám'&&/di dam|dam cuoi|dam gio|dam ma|tan gia|an cuoi|dam tang|thoi noi|day thang/.test(nv(c))){if(nv(c)!=='di dam')n=c+(n?' · '+n:'');c='Đi đám'}
   const before=stat(cyc(d)).out,svb=saved(stat(cyc(d)));
   if(F.id){const t=S.tx.find(x=>x.id===F.id);Object.assign(t,{k,c,n,a,d});
     if(t.ref){const p=payOf(t.ref);if(p)p.a=a}}
@@ -572,7 +575,7 @@ function doPaste(){let t=$('#pdt').value.trim();const i=t.indexOf('VIVANANH:');i
 let tt;function toast(m,w){const t=$('#toast');const u=UNDO&&Date.now()-undoAt<800;t.innerHTML='';t.append(m);if(u){const b=document.createElement('button');b.textContent='↩ Hoàn tác';b.onclick=undo;t.append(b)}t.className='on'+(w?' warn':'');clearTimeout(tt);tt=setTimeout(()=>t.className=w?'warn':'',u?5000:2600)}
 function undo(){if(!UNDO)return;S=Object.assign(DEF(),JSON.parse(UNDO));UNDO=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}closeS();render();$('#toast').className='';setTimeout(()=>{const t=$('#toast');t.textContent='Đã hoàn tác ↩';t.className='on';clearTimeout(tt);tt=setTimeout(()=>t.className='',1800)},50)}
 
-const APPV='202612221804';
+const APPV='202612221806';
 async function checkUpd(){try{const t=await fetch('/?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const APPV='(\d+)'/);if(m&&m[1]!==APPV){toast('Đang cập nhật bản mới…');setTimeout(()=>location.reload(),700)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});setTimeout(checkUpd,1500);
 initNav();render();try{history.replaceState({v:snap()},'')}catch(e){}
